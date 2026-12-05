@@ -63,7 +63,10 @@
     main{padding:8px 8px 40px}
     header{padding:8px}
     header h1{font-size:14px;width:100%}
-    header button{padding:4px 8px;font-size:12px}
+    header{gap:6px}
+    header button{padding:4px 7px;font-size:11px}
+    #tabs{margin-right:0}
+    #tabs a{padding:4px 8px;font-size:12px}
     .bar{padding:6px 8px;gap:4px}
     .bar .grp{margin-right:4px}
     .label{width:34px;padding:2px}
@@ -87,7 +90,7 @@
   <span style="margin-right:auto"></span>
   <button id="btnPng">PNGで保存</button>
   <button id="btnImport">画像取込</button>
-  <button id="btnReset">リセット（すべて未分類に）</button>
+  <button id="btnReset">リセット</button>
   <input type="file" id="fileIn" accept="image/*">
 </header>
 <div class="bar">
@@ -165,6 +168,11 @@ function cardEl(c){
   d.innerHTML=`<div class="cap">${esc(c.name)}</div>`;
   return d;
 }
+// 行の色：上から 赤→橙→黄→黄緑→緑…と自動で変える
+function autoColor(i,n){ const span=Math.min(240, 30*Math.max(n-1,1)); const h=n<=1?0:Math.round(i*span/(n-1)); return `hsl(${h},100%,74%)`; }
+function hslToHex(i,n){ const span=Math.min(240, 30*Math.max(n-1,1)); const hh=(n<=1?0:i*span/(n-1))/360, s=1, l=0.74;
+  const f=k=>{ const a=s*Math.min(l,1-l); const kk=(k+hh*12)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(kk-3,9-kk,1)))); };
+  return "#"+[f(0),f(8),f(4)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
 function sortedTiers(){ return Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order); }
 function render(){
@@ -178,13 +186,12 @@ function render(){
   Object.values(groups).forEach(g=>g.sort((a,b)=>ord(a)-ord(b)));
   tiers.forEach(([id,t],i)=>{
     const row=document.createElement("div"); row.className="row";
-    row.innerHTML=`<div class="label" style="background:${esc(t.color)}"><div class="name" contenteditable="true" spellcheck="false"></div>
-      <div class="tools"><input type="color" value="${esc(t.color)}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div></div>
+    row.innerHTML=`<div class="label" style="background:${autoColor(i,tiers.length)}"><div class="name" contenteditable="true" spellcheck="false"></div>
+      <div class="tools"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div></div>
       <div class="cards" data-tier="${id}"></div>`;
     const nm=row.querySelector(".name"); nm.textContent=t.name;
     nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
     nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
-    row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
     row.querySelectorAll(".tools button").forEach(b=>b.addEventListener("click",()=>{
       const a=b.dataset.a;
       if(a==="del"){
@@ -200,7 +207,7 @@ function render(){
     board.appendChild(row);
   });
   const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
-  add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
+  add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"",order:max+1}); };
   board.appendChild(add);
   const pool=$("#pool"); pool.innerHTML=""; groups.pool.forEach(c=>pool.appendChild(cardEl(c)));
   applyFilter(); bindSortable();
@@ -236,8 +243,8 @@ function crc16(b){ let c=0xFFFF; for(const x of b){ c^=x<<8; for(let i=0;i<8;i++
 function encodeState(){
   const te=new TextEncoder(), out=[0x49,0x47,1, BOARDS.indexOf(BOARD)];
   const tiers=sortedTiers(); out.push(tiers.length);
-  for(const [id,t] of tiers){
-    const hex=(t.color||"#cccccc").replace("#",""); out.push(parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0);
+  for(const [ti,[id,t]] of tiers.entries()){
+    const hex=hslToHex(ti,tiers.length).replace("#",""); out.push(parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0);
     const nb=[...te.encode(t.name)].slice(0,60); out.push(nb.length, ...nb);
     const ids=CARDS.filter(c=>tierOf(c.id)===id).sort((a,b)=>state.pos[a.id].o-state.pos[b.id].o).map(c=>CARDS.indexOf(c));
     out.push(ids.length, ...ids);
