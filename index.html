@@ -95,17 +95,15 @@
 </header>
 <div class="bar">
   <div class="grp">属性
-    <span class="chip on" data-f="attr" data-v="">全部</span>
-    <span class="chip" data-f="attr" data-v="地">地</span>
-    <span class="chip" data-f="attr" data-v="宙">宙</span>
-    <span class="chip" data-f="attr" data-v="海">海</span>
+    <span class="chip on" data-f="attr" data-v="地">地</span>
+    <span class="chip on" data-f="attr" data-v="宙">宙</span>
+    <span class="chip on" data-f="attr" data-v="海">海</span>
   </div>
   <div class="grp">入手
-    <span class="chip on" data-f="tag" data-v="">全部</span>
-    <span class="chip" data-f="tag" data-v="N">N</span>
-    <span class="chip" data-f="tag" data-v="R">R</span>
-    <span class="chip" data-f="tag" data-v="旧">旧</span>
-    <span class="chip" data-f="tag" data-v="新">新</span>
+    <span class="chip on" data-f="tag" data-v="N">N</span>
+    <span class="chip on" data-f="tag" data-v="R">R</span>
+    <span class="chip on" data-f="tag" data-v="旧">旧</span>
+    <span class="chip on" data-f="tag" data-v="新">新</span>
   </div>
   <div class="grp">定石 <select id="kind"><option value="">全部</option></select></div>
   <div class="grp"><input id="q" type="search" placeholder="定石名で検索"></div>
@@ -131,7 +129,7 @@ const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
 window.addEventListener("hashchange",()=>location.reload());
 
 // ===== 初めて開いたときの状態 =====
-const INITIAL = {"challenge":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","048","091","092","093","123","124","125","008","090","053","100"],"t3":["004","005","006","007","023","024","025","025a","025b","025c","025d","025e","026","033","034","035","036","055","056"],"t4":["057","058","059","081","082","083","084","085","086","087","088","089","106","107","108","120","121","122"],"t5":["001","002","003","009","010","011","012","013","014","015","016","017","018","019","020","021","022","027","028","029","030","031","032","049","050","051","052","054","060","061","062","063"],"t6":["064","065","066","067","068","069","070","071","072","073","074","075","076","077","078","079","080","102","103","104","105","109","110","111","112","113","114","115","116","117","118","119"]}},"defense":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{}}};
+const INITIAL = {"challenge":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","048","091","092","093","123","124","125","008","090","053","100"],"t3":["004","005","006","007","023","024","025","025a","025b","025c","025d","025e","026","033","034","035","036","055","056"],"t4":["057","058","059","081","082","083","084","085","086","087","088","089","106","107","108","120","121","122"],"t5":["001","002","003","009","010","011","012","013","014","015","016","017","018","019","020","021","022","027","028","029","030","031","032","049","050","051","052","054","060","061","062","063"],"t6":["064","065","066","067","068","069","070","071","072","073","074","075","076","077","078","079","080","102","103","104","105","109","110","111","112","113","114","115","116","117","118","119"]}},"defense":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","048","091","092","093","123","124","125","008","090","053","100"],"t3":["004","005","006","007","023","024","025","025a","025b","025c","025d","025e","026","033","034","035","036","055","056"],"t4":["057","058","059","081","082","083","084","085","086","087","088","089","106","107","108","120","121","122"],"t5":["001","002","003","009","010","011","012","013","014","015","016","017","018","019","020","021","022","027","028","029","030","031","032","049","050","051","052","054","060","061","062","063"],"t6":["064","065","066","067","068","069","070","071","072","073","074","075","076","077","078","079","080","102","103","104","105","109","110","111","112","113","114","115","116","117","118","119"]}}};
 const DEFAULT_TIERS = INITIAL.challenge.tiers;
 
 const SPRITE_COLS = 12;
@@ -142,10 +140,10 @@ const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show
 let CARDS = [], CARD = {};
 let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
 let dragging = false;
-const filter = {attr:"", tag:"", kind:"", q:""};
+const filter = {attr:new Set(["地","宙","海"]), tag:new Set(["N","R","旧","新"]), kind:"", q:""};
 
 // ---- 保存（このブラウザだけ） ----
-const keyOf = k => "igosil-tier-v2-"+k;
+const keyOf = k => (k==="defense"?"igosil-tier-v3-":"igosil-tier-v2-")+k;
 function save(){ try{ localStorage.setItem(keyOf(BOARD.key), JSON.stringify(state)); }catch(e){} }
 function load(k){ try{ return JSON.parse(localStorage.getItem(keyOf(k))); }catch(e){ return null; } }
 function fromTemplate(t){
@@ -228,13 +226,20 @@ function bindSortable(){
       }});
   });
 }
-function applyFilter(){
+function isHit(c){
   const q=filter.q.trim();
-  document.querySelectorAll(".card").forEach(el=>{
-    const c=CARD[el.dataset.id];
-    const hit=(!filter.attr||c.attr===filter.attr)&&(!filter.tag||c.tag===filter.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
-    el.classList.toggle("dim",!hit);
-  });
+  return filter.attr.has(c.attr)&&filter.tag.has(c.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
+}
+function filterLabel(){
+  const parts=[];
+  if(filter.tag.size<4) parts.push(["N","R","旧","新"].filter(v=>filter.tag.has(v)).join("・")||"入手なし");
+  if(filter.attr.size<3) parts.push(["地","宙","海"].filter(v=>filter.attr.has(v)).join("・")||"属性なし");
+  if(filter.kind) parts.push(filter.kind);
+  if(filter.q.trim()) parts.push("「"+filter.q.trim()+"」");
+  return parts.join("・");
+}
+function applyFilter(){
+  document.querySelectorAll(".card").forEach(el=>el.classList.toggle("dim",!isHit(CARD[el.dataset.id])));
 }
 
 // ---- 画像に埋め込むコード（Tier表の再現用） ----
@@ -246,7 +251,7 @@ function encodeState(){
   for(const [ti,[id,t]] of tiers.entries()){
     const hex=hslToHex(ti,tiers.length).replace("#",""); out.push(parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0);
     const nb=[...te.encode(t.name)].slice(0,60); out.push(nb.length, ...nb);
-    const ids=CARDS.filter(c=>tierOf(c.id)===id).sort((a,b)=>state.pos[a.id].o-state.pos[b.id].o).map(c=>CARDS.indexOf(c));
+    const ids=CARDS.filter(c=>tierOf(c.id)===id&&isHit(c)).sort((a,b)=>state.pos[a.id].o-state.pos[b.id].o).map(c=>CARDS.indexOf(c));
     out.push(ids.length, ...ids);
   }
   const note=[...te.encode((state.meta&&state.meta.note)||"")].slice(0,600); out.push(note.length>>8, note.length&255, ...note);
@@ -304,8 +309,9 @@ $("#note").addEventListener("blur",e=>{ const v=e.target.textContent.trim().slic
 
 // ---- 操作パネル ----
 document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
-  document.querySelectorAll(`.chip[data-f="${ch.dataset.f}"]`).forEach(x=>x.classList.remove("on"));
-  ch.classList.add("on"); filter[ch.dataset.f]=ch.dataset.v; applyFilter();
+  const set=filter[ch.dataset.f], v=ch.dataset.v;
+  if(set.has(v)) set.delete(v); else set.add(v);
+  ch.classList.toggle("on",set.has(v)); applyFilter();
 }));
 $("#kind").addEventListener("change",e=>{filter.kind=e.target.value; applyFilter();});
 $("#q").addEventListener("input",e=>{filter.q=e.target.value; applyFilter();});
@@ -323,8 +329,8 @@ async function makePng(){
   const W=1100;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc($("#note").textContent)}</div>`;
-  const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.classList.remove("dim")); wrap.appendChild(clone); document.body.appendChild(wrap);
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc($("#note").textContent)}</div>`;
+  const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
   finally{ wrap.remove(); }
