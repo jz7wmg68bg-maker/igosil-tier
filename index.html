@@ -13,6 +13,24 @@
   #tabs{display:flex;gap:4px;margin-right:8px}
   #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
+  #modes{display:flex;gap:4px;margin-right:8px}
+  #modes a{color:#ccd;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid #4a4e66;font-size:12px}
+  #modes a.on{background:#ffd76a;color:#1d1f2b;font-weight:700;border-color:#ffd76a}
+  body.mode-mine header{background:#3a2f12}
+  body.mode-view header{background:#13303a}
+  .pubbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#fff7dd;border-bottom:1px solid #ecd9a0;font-size:13px}
+  .pubbar input{border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:140px}
+  .pubbar button{border:1px solid #c9a640;background:#ffd76a;border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:700}
+  .pubbar button.sub{background:#fff;font-weight:400}
+  #pubInfo{color:#7a5a00}
+  #viewTitle{font-size:18px;font-weight:800;margin:0 2px 6px}
+  #listView{padding:14px}
+  #listView h2{font-size:16px;margin:0 0 10px}
+  .ulist{list-style:none;padding:0;margin:0;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .ulist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eee;font-size:14px}
+  .ulist li:last-child{border-bottom:none}
+  .ulist a{color:#1d4ed8;font-weight:700;text-decoration:none}
+  .ulist span{color:var(--sub);font-size:12px}
   #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
   #note:hover,#note:focus{border-bottom-color:#bbb}
   #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
@@ -84,11 +102,22 @@
 <header>
   <h1>囲碁シル 定石カード ティア表</h1>
   <nav id="tabs"></nav>
+  <nav id="modes"></nav>
   <span id="status" class="status off">接続中…</span>
   <button id="btnPng">PNGで保存</button>
   <button id="btnBackup">バックアップを作る</button>
   <button id="btnRestore">バックアップから戻す</button>
+  <button id="btnCopy">コピーして自分のティア表にする</button>
+  <button id="btnReset">リセット（すべて未分類に）</button>
 </header>
+<div class="pubbar" id="pubGrp" style="display:none">
+  <span id="nameGrp">表示名 <input id="myname" maxlength="20" placeholder="例：やいたり"></span>
+  <button id="btnPublish">公開する</button>
+  <button id="btnUnpublish" class="sub" style="display:none">公開をやめる</button>
+  <span id="pubInfo"></span>
+</div>
+<div id="listView" style="display:none"></div>
+<div id="editView">
 <div class="bar">
   <div class="grp">属性
     <span class="chip on" data-f="attr" data-v="">全部</span>
@@ -109,11 +138,13 @@
   <div class="grp" id="sizeGrp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
 </div>
 <main>
+  <div id="viewTitle" style="display:none"></div>
   <div id="note" contenteditable="true" spellcheck="false"></div>
   <div id="board"></div>
   <div class="pool"><h2>未分類（ここからティアへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
-  <p class="note">カードをドラッグして並べ替えると、全員の画面に反映され自動で保存されます。ティア名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。大きく動かす前は「バックアップを作る」を押しておくと、いつでも元に戻せます。</p>
+  <p class="note" id="help"></p>
 </main>
+</div>
 <dialog id="dlg">
   <h3>バックアップから戻す</h3>
   <ul id="bklist"></ul>
@@ -126,6 +157,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 // ===== Firebase の設定（プロジェクト作成後に書き換える） =====
 const firebaseConfig = {
@@ -136,9 +168,13 @@ const firebaseConfig = {
   appId: "1:950745617210:web:a56edcc57ff11ea4da7603"
 };
 
-// ===== ティア表の種類（タブ） =====
+// ===== ティア表の種類（タブ）と表示モード =====
 const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"} ];
-const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
+const HP = location.hash.slice(1).split("/");
+const BOARD = BOARDS.find(b=>b.key===HP[0]) || BOARDS[0];
+// shared: みんなで編集 / mine: 自分のティア表（本人だけ編集・公開） / list: ほかの人の一覧 / view: ほかの人のティア表（見るだけ）
+const MODE = HP[1]==="mine" ? "mine" : HP[1]==="list" ? "list" : (HP[1]==="u" && HP[2]) ? "view" : "shared";
+const VIEW_UID = MODE==="view" ? HP[2] : null;
 window.addEventListener("hashchange",()=>location.reload());
 
 // ===== 最初のティア（データベースが空のときだけ使う） =====
@@ -157,41 +193,53 @@ const INITIAL = {
 
 const SPRITE_COLS = 12;
 const $ = s => document.querySelector(s);
-const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); };
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2600); };
 
 let CARDS = [], CARD = {};
 let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
 let dragging = false, pendingRender = false;
 const filter = {attr:"", tag:"", kind:"", q:""};
+const EDITABLE = MODE==="shared" || MODE==="mine";
 
-// ---- 保存先：Firebase（設定済みなら）／この端末だけ（未設定なら） ----
 const online = !String(firebaseConfig.apiKey).includes("REPLACE");
-let db = null, ref = null;
+let db = null, ref = null, uid = null;
+function touchProfile(){ if(MODE==="mine") { dirty=true; updatePubInfo(); } }
+let dirty=false, pubAt=null;
+function updatePubInfo(){
+  const el=$("#pubInfo"); if(!el) return;
+  el.textContent = pubAt ? ("公開中（"+new Date(pubAt).toLocaleString("ja-JP")+" 時点の内容）"+(dirty?"・未公開の変更あり":"")) : "未公開（あなただけが見られます）";
+  $("#btnUnpublish").style.display = pubAt ? "" : "none";
+  $("#btnPublish").textContent = pubAt ? "公開を更新" : "公開する";
+}
 const store = {
-  setPos(id, v){ if(online) ref.child("pos/"+id).set(v); else { state.pos[id]=v; saveLocal(); } },
-  setTier(id, v){ if(online) ref.child("tiers/"+id).set(v); else { if(v===null) delete state.tiers[id]; else state.tiers[id]=v; saveLocal(); render(); } },
-  setNote(s){ if(online) ref.child("meta/note").set(s); else { state.meta={note:s}; saveLocal(); } },
-  setAll(v){ if(online) ref.set(v); else { state = clone(v); saveLocal(); render(); } }
+  setPos(id, v){ if(!EDITABLE) return; if(online){ ref.child("pos/"+id).set(v); touchProfile(); } else { state.pos[id]=v; saveLocal(); } },
+  setTier(id, v){ if(!EDITABLE) return; if(online){ ref.child("tiers/"+id).set(v); touchProfile(); } else { if(v===null) delete state.tiers[id]; else state.tiers[id]=v; saveLocal(); render(); } },
+  setNote(s){ if(!EDITABLE) return; if(online){ ref.child("meta/note").set(s); touchProfile(); } else { state.meta={note:s}; saveLocal(); } },
+  setAll(v){ if(!EDITABLE) return; if(online){ ref.set(v); touchProfile(); } else { state = clone(v); saveLocal(); render(); } }
 };
-function saveLocal(){ try{ localStorage.setItem("igosil-tier-"+BOARD.key, JSON.stringify(state)); }catch(e){} }
+const LOCAL_KEY = "igosil-tier-"+MODE+"-"+BOARD.key;
+function saveLocal(){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }catch(e){} }
 function clone(o){ return JSON.parse(JSON.stringify(o||{})); }
 
+function defaultTiers(){ const tiers={}; INITIAL.tiers.forEach((t,i)=> tiers[t.id]={name:t.name,color:t.color,order:i}); return tiers; }
 function initialBoard(){
-  const tiers={}, pos={};
-  INITIAL.tiers.forEach((t,i)=> tiers[t.id]={name:t.name,color:t.color,order:i});
+  const pos={};
   for(const [tid,list] of Object.entries(INITIAL.placement[BOARD.key]||{})) list.forEach((cid,i)=>pos[cid]={t:tid,o:i});
-  return {tiers,pos,meta:{note:INITIAL.note[BOARD.key]||""}};
+  return {tiers:defaultTiers(),pos,meta:{note:INITIAL.note[BOARD.key]||""}};
 }
+function emptyBoard(){ return {tiers:defaultTiers(), pos:{}, meta:{note:""}}; }
 
 // ---- 描画 ----
 function cardEl(c){
   const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
   d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
-  d.innerHTML=`<div class="cap">${c.name}</div>`;
+  d.innerHTML=`<div class="cap">${esc(c.name)}</div>`;
   return d;
 }
 function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
 function render(){
+  if(MODE==="list") return;
   if(dragging){ pendingRender=true; return; }
   const nt=$("#note"); if(document.activeElement!==nt) nt.textContent=(state.meta&&state.meta.note)||"";
   const board=$("#board"); board.innerHTML="";
@@ -202,32 +250,36 @@ function render(){
   Object.values(groups).forEach(g=>g.sort((a,b)=>ord(a)-ord(b)));
   tiers.forEach(([id,t],i)=>{
     const row=document.createElement("div"); row.className="row";
-    row.innerHTML=`<div class="label" style="background:${t.color}"><div class="name" contenteditable="true" spellcheck="false"></div>
-      <div class="tools"><input type="color" value="${t.color}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div></div>
+    row.innerHTML=`<div class="label" style="background:${esc(t.color)}"><div class="name" ${EDITABLE?'contenteditable="true"':''} spellcheck="false"></div>
+      ${EDITABLE?`<div class="tools"><input type="color" value="${esc(t.color)}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div>`:""}</div>
       <div class="cards" data-tier="${id}"></div>`;
     const nm=row.querySelector(".name"); nm.textContent=t.name;
-    nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
-    nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
-    row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
-    row.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
-      const a=b.dataset.a;
-      if(a==="del"){
-        if(!confirm(`「${t.name}」の行を削除します。中のカードは未分類に戻ります。`)) return;
-        groups[id].forEach((c,k)=>store.setPos(c.id,{t:"pool",o:Date.now()+k}));
-        store.setTier(id,null);
-      } else {
-        const j = a==="up"? i-1 : i+1; if(j<0||j>=tiers.length) return;
-        const [oid,ot]=tiers[j]; store.setTier(id,{...t,order:ot.order}); store.setTier(oid,{...ot,order:t.order});
-      }
-    }));
+    if(EDITABLE){
+      nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
+      nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
+      row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
+      row.querySelectorAll(".tools button").forEach(b=>b.addEventListener("click",()=>{
+        const a=b.dataset.a;
+        if(a==="del"){
+          if(!confirm(`「${t.name}」の行を削除します。中のカードは未分類に戻ります。`)) return;
+          groups[id].forEach((c,k)=>store.setPos(c.id,{t:"pool",o:Date.now()+k}));
+          store.setTier(id,null);
+        } else {
+          const j = a==="up"? i-1 : i+1; if(j<0||j>=tiers.length) return;
+          const [oid,ot]=tiers[j]; store.setTier(id,{...t,order:ot.order}); store.setTier(oid,{...ot,order:t.order});
+        }
+      }));
+    }
     const box=row.querySelector(".cards"); groups[id].forEach(c=>box.appendChild(cardEl(c)));
     board.appendChild(row);
   });
-  const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
-  add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
-  board.appendChild(add);
+  if(EDITABLE){
+    const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
+    add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
+    board.appendChild(add);
+  }
   const pool=$("#pool"); pool.innerHTML=""; groups.pool.forEach(c=>pool.appendChild(cardEl(c)));
-  applyFilter(); bindSortable();
+  applyFilter(); if(EDITABLE) bindSortable();
 }
 function bindSortable(){
   document.querySelectorAll(".cards").forEach(el=>{
@@ -246,7 +298,6 @@ function bindSortable(){
         else if(prev==null) val=next-1;
         else if(next==null) val=prev+1;
         else val=(prev+next)/2;
-        // 位置が決められない（未保存の並び）場合は、その列を全部保存し直す
         if(sib.some(x=>x!==id && o(x)==null)){ sib.forEach((x,i)=>store.setPos(x,{t:to,o:i})); }
         else store.setPos(id,{t:to,o:val});
         if(pendingRender){ pendingRender=false; setTimeout(render,50); }
@@ -262,11 +313,29 @@ function applyFilter(){
   });
 }
 
-// ---- タブと説明文 ----
-$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
-document.title = "囲碁シル ティア表（"+BOARD.name+"）";
+// ---- タブ・モード・説明文 ----
+const modeHash = m => "#"+BOARD.key+(m==="shared"?"":"/"+m);
+$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}${MODE==="mine"?"/mine":MODE==="list"?"/list":""}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
+$("#modes").innerHTML = [["shared","みんなで編集"],["mine","自分のティア表"],["list","ほかの人のティア表"]]
+  .map(([m,n])=>`<a href="${modeHash(m)}" class="${MODE===m||(MODE==="view"&&m==="list")?"on":""}">${n}</a>`).join("");
+document.body.classList.add("mode-"+MODE);
+const show = (sel, on) => document.querySelectorAll(sel).forEach(e=>e.style.display = on ? "" : "none");
+show("#btnBackup,#btnRestore", MODE==="shared");
+show("#btnReset,#nameGrp,#pubGrp", MODE==="mine");
+show("#btnCopy", MODE==="shared" || MODE==="view");
+show("#listView", MODE==="list");
+show("#editView", MODE!=="list");
+show("#btnPng", MODE!=="list");
+if(!EDITABLE) $("#note").removeAttribute("contenteditable");
 $("#note").addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); e.target.blur();} });
-$("#note").addEventListener("blur",e=>{ const v=e.target.textContent.trim().slice(0,200); if(v!==((state.meta&&state.meta.note)||"")) store.setNote(v); });
+$("#note").addEventListener("blur",e=>{ if(!EDITABLE) return; const v=e.target.textContent.trim().slice(0,200); if(v!==((state.meta&&state.meta.note)||"")) store.setNote(v); });
+const helpText = {
+  shared:"カードをドラッグして並べ替えると、全員の画面に反映され自動で保存されます。ティア名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。大きく動かす前は「バックアップを作る」を押しておくと、いつでも元に戻せます。",
+  mine:"あなただけが編集できるティア表です。並べた内容は自動で保存されますが、ほかの人には見えません。「公開する」を押すと、その時点の内容が表示名つきで「ほかの人のティア表」に並びます（並べ直したら「公開を更新」）。同じブラウザで開けば、いつでも続きから編集できます（ブラウザのデータを消すと編集できなくなります）。",
+  view:"ほかの人のティア表です（見るだけ）。「コピーして自分のティア表にする」で、これをもとに自分のティア表を作れます。",
+  list:""
+};
+$("#help").textContent = helpText[MODE];
 
 // ---- 操作パネル ----
 document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
@@ -284,12 +353,13 @@ $("#size").addEventListener("change",e=>{
   else { st.removeProperty("--per"); st.setProperty("--card", e.target.value+"px"); }
 });
 $("#shotClose").onclick=()=>$("#shot").classList.remove("on");
+let viewName = "";
 async function makePng(){
-  // スマホでもパソコンと同じ横長のレイアウトで画像にする
   const W=1100;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${$("#note").textContent}</div>`;
+  const who = MODE==="mine" ? ($("#myname").value.trim()||"名無し") : MODE==="view" ? viewName : "";
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${who?"（"+esc(who)+"）":""}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc($("#note").textContent)}</div>`;
   wrap.appendChild($("#board").cloneNode(true)); document.body.appendChild(wrap);
   let canvas;
   try{ canvas=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
@@ -298,8 +368,6 @@ async function makePng(){
   const name="igosil_tier_"+BOARD.key+".png";
   return {blob, file:new File([blob],name,{type:"image/png"}), name};
 }
-const pageUrl=()=>location.origin+location.pathname+(BOARD===BOARDS[0]?"":"#"+BOARD.key);
-const shareText=()=>`囲碁シル 定石カード ティア表（${BOARD.name}）\nみんなで編集できます #囲碁シル`;
 $("#btnPng").onclick=async()=>{
   toast("画像を作っています…");
   const {blob,file,name}=await makePng();
@@ -329,24 +397,77 @@ $("#btnRestore").onclick=async()=>{
   $("#dlg").showModal();
 };
 $("#dlgClose").onclick=()=>$("#dlg").close();
+$("#btnReset").onclick=()=>{
+  if(!confirm("自分のティア表のカードを、すべて未分類に戻します。よろしいですか？")) return;
+  store.setAll({tiers:state.tiers&&Object.keys(state.tiers).length?state.tiers:defaultTiers(), pos:{}, meta:state.meta||{}});
+  toast("すべて未分類に戻しました");
+};
+$("#btnCopy").onclick=async()=>{
+  if(!online || !uid){ toast("接続できないためコピーできません"); return; }
+  const mine = await db.ref("userBoards/"+uid+"/"+BOARD.key).get();
+  if(mine.exists() && Object.keys((mine.val()||{}).pos||{}).length && !confirm("今の自分のティア表（"+BOARD.name+"）を、このティア表の内容で置き換えます。よろしいですか？")) return;
+  await db.ref("userBoards/"+uid+"/"+BOARD.key).set({tiers:state.tiers, pos:state.pos, meta:{note:(state.meta&&state.meta.note)||""}});
+  location.hash = BOARD.key+"/mine";
+};
+$("#btnPublish").onclick=async()=>{
+  if(!uid) return;
+  const name=$("#myname").value.trim().slice(0,20);
+  if(!name && !confirm("表示名が空です。「名無し」として公開しますか？")) return;
+  await db.ref("published/"+uid+"/"+BOARD.key).set({tiers:state.tiers, pos:state.pos, meta:{note:(state.meta&&state.meta.note)||""}});
+  await db.ref("profiles/"+uid).update({name, ["pub/"+BOARD.key]: firebase.database.ServerValue.TIMESTAMP});
+  pubAt=Date.now(); dirty=false; updatePubInfo(); toast("公開しました");
+};
+$("#btnUnpublish").onclick=async()=>{
+  if(!uid || !confirm("公開をやめます。ほかの人の一覧から消えます。よろしいですか？")) return;
+  await db.ref("published/"+uid+"/"+BOARD.key).remove();
+  await db.ref("profiles/"+uid+"/pub/"+BOARD.key).remove();
+  pubAt=null; updatePubInfo(); toast("公開をやめました");
+};
+$("#myname").addEventListener("change",e=>{
+  const v=e.target.value.trim().slice(0,20);
+  if(uid) db.ref("profiles/"+uid+"/name").set(v).then(()=>toast("表示名を保存しました"));
+});
+
+// ---- ほかの人のティア表（一覧） ----
+async function renderList(){
+  const box=$("#listView"); box.innerHTML="<p class='note'>読み込み中…</p>";
+  const snap=await db.ref("profiles").get();
+  const rows=[]; snap.forEach(s=>{ const v=s.val()||{}; const t=v.pub&&v.pub[BOARD.key]; if(t) rows.push({uid:s.key,name:v.name||"名無し",t}); });
+  rows.sort((a,b)=>b.t-a.t);
+  box.innerHTML = `<h2>ほかの人のティア表（${BOARD.name}）</h2>` + (rows.length ? `<ul class="ulist">${rows.map(r=>`<li><a href="#${BOARD.key}/u/${encodeURIComponent(r.uid)}">${esc(r.name)}${r.uid===uid?"（あなた）":""}</a><span>${new Date(r.t).toLocaleString("ja-JP")} 公開</span></li>`).join("")}</ul>` : "<p class='note'>まだ公開されているティア表はありません。「自分のティア表」で作って「公開する」を押すと、ここに並びます。</p>");
+}
 
 // ---- 起動 ----
 (async function(){
   CARDS = await (await fetch("cards.json",{cache:"no-cache"})).json();
   CARDS.forEach(c=>CARD[c.id]=c);
   [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });
-  if(online){
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database(); ref = db.ref("boards/"+BOARD.key);
-    db.ref(".info/connected").on("value",s=>{ const st=$("#status"); st.textContent=s.val()?"● 同期中（自動保存）":"● 接続が切れています"; st.classList.toggle("off",!s.val()); });
-    ref.transaction(cur => cur ? undefined : initialBoard()).catch(()=>{});
-    ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{},meta:v.meta||{}}; render(); });
-  } else {
-    let v=null; try{ v=JSON.parse(localStorage.getItem("igosil-tier-"+BOARD.key)); }catch(e){}
-    state = v || initialBoard();
+  if(!online){
+    let v=null; try{ v=JSON.parse(localStorage.getItem(LOCAL_KEY)); }catch(e){}
+    state = v || (MODE==="mine"?emptyBoard():initialBoard());
     $("#status").textContent="● この端末だけに保存（Firebase未設定）";
-    render();
+    render(); return;
   }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  db.ref(".info/connected").on("value",s=>{ const st=$("#status"); const on=s.val(); st.textContent=!on?"● 接続が切れています":MODE==="mine"?"● 自分のティア表（自動保存・公開中）":MODE==="view"?"● 見るだけ":MODE==="list"?"● 一覧":"● 同期中（自動保存）"; st.classList.toggle("off",!on); });
+  try{ const cred = firebase.auth().currentUser || (await new Promise(r=>{ const un=firebase.auth().onAuthStateChanged(u=>{un(); r(u);}); })); uid = cred ? cred.uid : (await firebase.auth().signInAnonymously()).user.uid; }catch(e){ console.warn(e); }
+  if(MODE==="list"){ renderList(); return; }
+  if(MODE==="shared"){
+    ref = db.ref("boards/"+BOARD.key);
+    ref.transaction(cur => cur ? undefined : initialBoard()).catch(()=>{});
+  } else if(MODE==="mine"){
+    if(!uid){ toast("自分のティア表を開けませんでした"); return; }
+    ref = db.ref("userBoards/"+uid+"/"+BOARD.key);
+    const prof=(await db.ref("profiles/"+uid).get()).val()||{}; $("#myname").value=prof.name||"";
+    pubAt = prof.pub && prof.pub[BOARD.key] || null; updatePubInfo();
+    const s=await ref.get(); if(!s.exists()){ await ref.set(emptyBoard()); }
+  } else {
+    ref = db.ref("published/"+VIEW_UID+"/"+BOARD.key);
+    viewName = (await db.ref("profiles/"+VIEW_UID+"/name").get()).val() || "名無し";
+    $("#viewTitle").textContent = viewName+" さんのティア表（"+BOARD.name+"）"; $("#viewTitle").style.display="";
+  }
+  ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{},meta:v.meta||{}}; render(); });
 })();
 </script>
 </body>
