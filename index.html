@@ -55,8 +55,13 @@
   .note{font-size:12px;color:var(--sub);margin:10px 2px}
   #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d1f2b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
   #toast.show{opacity:1}
+  #shot{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}
+  #shot.on{display:flex}
+  #shot img{max-width:100%;max-height:75vh;border-radius:6px;background:#1d1f2b}
+  #shot p{color:#fff;font-size:14px;margin:0;text-align:center}
+  #shot button{font-size:14px;padding:6px 16px;border-radius:6px;border:none}
   @media (max-width:640px){
-    :root{--card:calc((100vw - 16px - 34px - 8px - 16px) / 5)}
+    :root{--per:6;--card:calc((100vw - 16px - 34px - 10px - (var(--per) - 1) * 4px) / var(--per))}
     main{padding:8px 8px 40px}
     header{padding:8px}
     header h1{font-size:14px;width:100%}
@@ -69,8 +74,10 @@
     .label .tools{flex-direction:column;position:absolute;left:34px;top:0;bottom:auto;right:auto;background:rgba(0,0,0,.75);padding:3px;border-radius:0 4px 4px 0;z-index:5}
     .cards{gap:4px;padding:4px}
     .card .cap{font-size:8px}
-    #sizeGrp{display:none}
   }
+  .export .label{width:96px !important;padding:4px !important}
+  .export .label .name{font-size:20px !important}
+  .export .card{width:72px !important;height:72px !important;background-size:864px auto !important}
 </style>
 </head>
 <body>
@@ -113,6 +120,7 @@
   <div class="actions"><button id="dlgClose">閉じる</button></div>
 </dialog>
 <div id="toast"></div>
+<div id="shot"><img alt="ティア表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -268,15 +276,38 @@ document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
 $("#kind").addEventListener("change",e=>{filter.kind=e.target.value; applyFilter();});
 $("#q").addEventListener("input",e=>{filter.q=e.target.value; applyFilter();});
 $("#showname").addEventListener("change",e=>document.body.classList.toggle("showname",e.target.checked));
-$("#size").addEventListener("change",e=>document.documentElement.style.setProperty("--card",e.target.value+"px"));
-$("#btnPng").onclick=async()=>{
-  toast("画像を作っています…");
-  const wrap=document.createElement("div"); wrap.style.cssText="position:fixed;left:-99999px;top:0;width:"+$("#board").offsetWidth+"px;background:#1d1f2b;padding:16px;color:#fff";
+const isPhone = () => matchMedia("(max-width:640px)").matches;
+const PER = {"56":7, "72":6, "96":5};   // スマホでの1行あたりの枚数（小・中・大）
+$("#size").addEventListener("change",e=>{
+  const st=document.documentElement.style;
+  if(isPhone()){ st.removeProperty("--card"); st.setProperty("--per", PER[e.target.value]); }
+  else { st.removeProperty("--per"); st.setProperty("--card", e.target.value+"px"); }
+});
+$("#shotClose").onclick=()=>$("#shot").classList.remove("on");
+async function makePng(){
+  // スマホでもパソコンと同じ横長のレイアウトで画像にする
+  const W=1100;
+  const wrap=document.createElement("div"); wrap.className="export";
+  wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
   wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${$("#note").textContent}</div>`;
   wrap.appendChild($("#board").cloneNode(true)); document.body.appendChild(wrap);
-  const canvas=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,ignoreElements:el=>el.classList&&el.classList.contains("addrow")});
-  wrap.remove();
-  const a=document.createElement("a"); a.download="igosil_tier_"+BOARD.key+".png"; a.href=canvas.toDataURL("image/png"); a.click();
+  let canvas;
+  try{ canvas=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
+  finally{ wrap.remove(); }
+  const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+  const name="igosil_tier_"+BOARD.key+".png";
+  return {blob, file:new File([blob],name,{type:"image/png"}), name};
+}
+const pageUrl=()=>location.origin+location.pathname+(BOARD===BOARDS[0]?"":"#"+BOARD.key);
+const shareText=()=>`囲碁シル 定石カード ティア表（${BOARD.name}）\nみんなで編集できます #囲碁シル`;
+$("#btnPng").onclick=async()=>{
+  toast("画像を作っています…");
+  const {blob,file,name}=await makePng();
+  if(isPhone() && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
+  const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
 };
 $("#btnBackup").onclick=()=>{
   if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
