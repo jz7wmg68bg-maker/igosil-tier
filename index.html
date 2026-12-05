@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>囲碁シル 定石カード ティア表（みんなで編集）</title>
+<title>囲碁シル 定石カード Tier表</title>
 <style>
   :root{--bg:#f4f4f8;--panel:#fff;--line:#d9d9e3;--ink:#222;--sub:#666;--card:72px}
   *{box-sizing:border-box}
@@ -13,29 +13,9 @@
   #tabs{display:flex;gap:4px;margin-right:8px}
   #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
-  #modes{display:flex;gap:4px;margin-right:8px}
-  #modes a{color:#ccd;text-decoration:none;padding:5px 10px;border-radius:999px;border:1px solid #4a4e66;font-size:12px}
-  #modes a.on{background:#ffd76a;color:#1d1f2b;font-weight:700;border-color:#ffd76a}
-  body.mode-mine header{background:#3a2f12}
-  body.mode-view header{background:#13303a}
-  .pubbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#fff7dd;border-bottom:1px solid #ecd9a0;font-size:13px}
-  .pubbar input{border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:140px}
-  .pubbar button{border:1px solid #c9a640;background:#ffd76a;border-radius:6px;padding:4px 12px;cursor:pointer;font-weight:700}
-  .pubbar button.sub{background:#fff;font-weight:400}
-  #pubInfo{color:#7a5a00}
-  #viewTitle{font-size:18px;font-weight:800;margin:0 2px 6px}
-  #listView{padding:14px}
-  #listView h2{font-size:16px;margin:0 0 10px}
-  .ulist{list-style:none;padding:0;margin:0;background:#fff;border:1px solid var(--line);border-radius:8px}
-  .ulist li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eee;font-size:14px}
-  .ulist li:last-child{border-bottom:none}
-  .ulist a{color:#1d4ed8;font-weight:700;text-decoration:none}
-  .ulist span{color:var(--sub);font-size:12px}
   #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
   #note:hover,#note:focus{border-bottom-color:#bbb}
   #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
-  .status{font-size:12px;color:#9fd;margin-right:auto}
-  .status.off{color:#fb9}
   button,select,input{font:inherit;font-size:13px}
   header button{background:#33364a;color:#fff;border:1px solid #4a4e66;border-radius:6px;padding:5px 10px;cursor:pointer}
   header button:hover{background:#44485f}
@@ -96,28 +76,20 @@
   .export .label{width:96px !important;padding:4px !important}
   .export .label .name{font-size:20px !important}
   .export .card{width:72px !important;height:72px !important;background-size:864px auto !important}
+  .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
+  #fileIn{display:none}
 </style>
 </head>
 <body>
 <header>
-  <h1>囲碁シル 定石カード ティア表</h1>
+  <h1>囲碁シル 定石カード Tier表</h1>
   <nav id="tabs"></nav>
-  <nav id="modes"></nav>
-  <span id="status" class="status off">接続中…</span>
+  <span style="margin-right:auto"></span>
   <button id="btnPng">PNGで保存</button>
-  <button id="btnBackup">バックアップを作る</button>
-  <button id="btnRestore">バックアップから戻す</button>
-  <button id="btnCopy">コピーして自分のティア表にする</button>
+  <button id="btnImport">画像取込</button>
   <button id="btnReset">リセット（すべて未分類に）</button>
+  <input type="file" id="fileIn" accept="image/*">
 </header>
-<div class="pubbar" id="pubGrp" style="display:none">
-  <span id="nameGrp">表示名 <input id="myname" maxlength="20" placeholder="例：やいたり"></span>
-  <button id="btnPublish">公開する</button>
-  <button id="btnUnpublish" class="sub" style="display:none">公開をやめる</button>
-  <span id="pubInfo"></span>
-</div>
-<div id="listView" style="display:none"></div>
-<div id="editView">
 <div class="bar">
   <div class="grp">属性
     <span class="chip on" data-f="attr" data-v="">全部</span>
@@ -138,97 +110,53 @@
   <div class="grp" id="sizeGrp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
 </div>
 <main>
-  <div id="viewTitle" style="display:none"></div>
   <div id="note" contenteditable="true" spellcheck="false"></div>
   <div id="board"></div>
-  <div class="pool"><h2>未分類（ここからティアへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
-  <p class="note" id="help"></p>
+  <div class="pool"><h2>未分類（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
+  <p class="note">カードをドラッグして並べ替えると、このブラウザに自動で保存されます（ほかの人には見えません）。Tier名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。<br>
+  「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます（画像を切り取ったり、大きく縮小したりすると読み取れません）。</p>
 </main>
-</div>
-<dialog id="dlg">
-  <h3>バックアップから戻す</h3>
-  <ul id="bklist"></ul>
-  <div class="actions"><button id="dlgClose">閉じる</button></div>
-</dialog>
 <div id="toast"></div>
-<div id="shot"><img alt="ティア表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
+<div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-// ===== Firebase の設定（プロジェクト作成後に書き換える） =====
-const firebaseConfig = {
-  apiKey: "AIzaSyCz17aI1NzwXkhc0_F77swtpx6fw3m3UpQ",
-  authDomain: "igosil-tiers.firebaseapp.com",
-  databaseURL: "https://igosil-tiers-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "igosil-tiers",
-  appId: "1:950745617210:web:a56edcc57ff11ea4da7603"
-};
-
-// ===== ティア表の種類（タブ）と表示モード =====
+// ===== Tier表の種類（タブ） =====
 const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"} ];
-const HP = location.hash.slice(1).split("/");
-const BOARD = BOARDS.find(b=>b.key===HP[0]) || BOARDS[0];
-// shared: みんなで編集 / mine: 自分のティア表（本人だけ編集・公開） / list: ほかの人の一覧 / view: ほかの人のティア表（見るだけ）
-const MODE = HP[1]==="mine" ? "mine" : HP[1]==="list" ? "list" : (HP[1]==="u" && HP[2]) ? "view" : "shared";
-const VIEW_UID = MODE==="view" ? HP[2] : null;
+const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
 window.addEventListener("hashchange",()=>location.reload());
 
-// ===== 最初のティア（データベースが空のときだけ使う） =====
-const INITIAL = {
-  tiers: [
-    {id:"t1", name:"S", color:"#ff7f7f"},
-    {id:"t2", name:"A", color:"#ffbf7f"},
-    {id:"t3", name:"B", color:"#ffdf7f"},
-    {id:"t4", name:"C", color:"#ffff7f"},
-    {id:"t5", name:"D", color:"#bfff7f"}
-  ],
-  // ボードごとの最初の配置。書かないカードは未分類。
-  placement: { challenge: {"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128"],"t2":["037","040","043","044","046","047","091","092","093","123","124","125","053","008"],"t3":["100","103","031","032","021","022","002","048","109","110","090","077","107","024","108"],"t4":["029","004","007","010","009","016","019","018","025a","025","025b","033","034","036","035","052","049","054","067","068","055","056","057","059","058","060","061","062","063","064","065","069","066","070","071","050","072","073","074","084","075","076","088","078","079","080","081","082","083","085","086","087","089","102","104","105","106","111","112","118","121","114"],"t5":["001","011","012","030","020","013","015","017","014","005","006","023","003","027","028","025e","051","119","026","025d","025c","120","122","117","113","115","116"]}, defense: {} },
-  note: { challenge: "独自の入手性はTierに考慮しない。☆3基準。", defense: "" }
-};
+// ===== 初めて開いたときの状態 =====
+const INITIAL = {"challenge":{"tiers":[{"id":"t1","name":"S","color":"#ff7f7f"},{"id":"t2","name":"A","color":"#ffbf7f"},{"id":"t3","name":"B","color":"#ffdf7f"},{"id":"t4","name":"C","color":"#ffff7f"},{"id":"t5","name":"D","color":"#bfff7f"}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","091","092","093","123","124","125","053","008","100"],"t3":["103","031","032","021","022","002","016","048","109","110","090","077","107","108"],"t4":["029","004","007","010","009","019","018","025a","025","024","025b","033","034","036","035","052","049","054","055","056","057","059","058","060","061","062","063","064","076","078","080","079","084","081","082","083","089","102","104","105","106","111","112","114"],"t5":["001","011","012","030","020","013","015","017","014","005","006","023","003","027","028","025e","026","025d","025c","067","065","070","068","069","066","071","050","072","073","074","051","075","085","088","086","087","119","120","122","121","113","118","117","115","116"]}},"defense":{"tiers":[{"id":"t1","name":"S","color":"#ff7f7f"},{"id":"t2","name":"A","color":"#ffbf7f"},{"id":"t3","name":"B","color":"#ffdf7f"},{"id":"t4","name":"C","color":"#ffff7f"},{"id":"t5","name":"D","color":"#bfff7f"}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{}}};
+const DEFAULT_TIERS = INITIAL.challenge.tiers;
 
 const SPRITE_COLS = 12;
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2600); };
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2800); };
 
 let CARDS = [], CARD = {};
 let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
-let dragging = false, pendingRender = false;
+let dragging = false;
 const filter = {attr:"", tag:"", kind:"", q:""};
-const EDITABLE = MODE==="shared" || MODE==="mine";
 
-const online = !String(firebaseConfig.apiKey).includes("REPLACE");
-let db = null, ref = null, uid = null;
-function touchProfile(){ if(MODE==="mine") { dirty=true; updatePubInfo(); } }
-let dirty=false, pubAt=null;
-function updatePubInfo(){
-  const el=$("#pubInfo"); if(!el) return;
-  el.textContent = pubAt ? ("公開中（"+new Date(pubAt).toLocaleString("ja-JP")+" 時点の内容）"+(dirty?"・未公開の変更あり":"")) : "未公開（あなただけが見られます）";
-  $("#btnUnpublish").style.display = pubAt ? "" : "none";
-  $("#btnPublish").textContent = pubAt ? "公開を更新" : "公開する";
+// ---- 保存（このブラウザだけ） ----
+const keyOf = k => "igosil-tier-local-"+k;
+function save(){ try{ localStorage.setItem(keyOf(BOARD.key), JSON.stringify(state)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(keyOf(k))); }catch(e){ return null; } }
+function fromTemplate(t){
+  const tiers={}, pos={};
+  (t.tiers||DEFAULT_TIERS).forEach((x,i)=> tiers[x.id]={name:x.name,color:x.color,order:i});
+  for(const [tid,list] of Object.entries(t.placement||{})) list.forEach((cid,i)=>pos[cid]={t:tid,o:i});
+  return {tiers,pos,meta:{note:t.note||""}};
 }
 const store = {
-  setPos(id, v){ if(!EDITABLE) return; if(online){ ref.child("pos/"+id).set(v); touchProfile(); } else { state.pos[id]=v; saveLocal(); } },
-  setTier(id, v){ if(!EDITABLE) return; if(online){ ref.child("tiers/"+id).set(v); touchProfile(); } else { if(v===null) delete state.tiers[id]; else state.tiers[id]=v; saveLocal(); render(); } },
-  setNote(s){ if(!EDITABLE) return; if(online){ ref.child("meta/note").set(s); touchProfile(); } else { state.meta={note:s}; saveLocal(); } },
-  setAll(v){ if(!EDITABLE) return; if(online){ ref.set(v); touchProfile(); } else { state = clone(v); saveLocal(); render(); } }
+  setPos(id, v){ state.pos[id]=v; save(); },
+  setTier(id, v){ if(v===null) delete state.tiers[id]; else state.tiers[id]=v; save(); render(); },
+  setNote(s){ state.meta={note:s}; save(); },
+  setAll(v){ state=JSON.parse(JSON.stringify(v)); save(); render(); }
 };
-const LOCAL_KEY = "igosil-tier-"+MODE+"-"+BOARD.key;
-function saveLocal(){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }catch(e){} }
-function clone(o){ return JSON.parse(JSON.stringify(o||{})); }
-
-function defaultTiers(){ const tiers={}; INITIAL.tiers.forEach((t,i)=> tiers[t.id]={name:t.name,color:t.color,order:i}); return tiers; }
-function initialBoard(){
-  const pos={};
-  for(const [tid,list] of Object.entries(INITIAL.placement[BOARD.key]||{})) list.forEach((cid,i)=>pos[cid]={t:tid,o:i});
-  return {tiers:defaultTiers(),pos,meta:{note:INITIAL.note[BOARD.key]||""}};
-}
-function emptyBoard(){ return {tiers:defaultTiers(), pos:{}, meta:{note:""}}; }
 
 // ---- 描画 ----
 function cardEl(c){
@@ -238,48 +166,44 @@ function cardEl(c){
   return d;
 }
 function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
+function sortedTiers(){ return Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order); }
 function render(){
-  if(MODE==="list") return;
-  if(dragging){ pendingRender=true; return; }
+  if(dragging) return;
   const nt=$("#note"); if(document.activeElement!==nt) nt.textContent=(state.meta&&state.meta.note)||"";
   const board=$("#board"); board.innerHTML="";
-  const tiers=Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order);
+  const tiers=sortedTiers();
   const groups={pool:[]}; tiers.forEach(([id])=>groups[id]=[]);
   CARDS.forEach(c=>groups[tierOf(c.id)].push(c));
   const ord = c => { const p=state.pos[c.id]; return (p && p.t===tierOf(c.id)) ? p.o : 1e9+CARDS.indexOf(c); };
   Object.values(groups).forEach(g=>g.sort((a,b)=>ord(a)-ord(b)));
   tiers.forEach(([id,t],i)=>{
     const row=document.createElement("div"); row.className="row";
-    row.innerHTML=`<div class="label" style="background:${esc(t.color)}"><div class="name" ${EDITABLE?'contenteditable="true"':''} spellcheck="false"></div>
-      ${EDITABLE?`<div class="tools"><input type="color" value="${esc(t.color)}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div>`:""}</div>
+    row.innerHTML=`<div class="label" style="background:${esc(t.color)}"><div class="name" contenteditable="true" spellcheck="false"></div>
+      <div class="tools"><input type="color" value="${esc(t.color)}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div></div>
       <div class="cards" data-tier="${id}"></div>`;
     const nm=row.querySelector(".name"); nm.textContent=t.name;
-    if(EDITABLE){
-      nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
-      nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
-      row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
-      row.querySelectorAll(".tools button").forEach(b=>b.addEventListener("click",()=>{
-        const a=b.dataset.a;
-        if(a==="del"){
-          if(!confirm(`「${t.name}」の行を削除します。中のカードは未分類に戻ります。`)) return;
-          groups[id].forEach((c,k)=>store.setPos(c.id,{t:"pool",o:Date.now()+k}));
-          store.setTier(id,null);
-        } else {
-          const j = a==="up"? i-1 : i+1; if(j<0||j>=tiers.length) return;
-          const [oid,ot]=tiers[j]; store.setTier(id,{...t,order:ot.order}); store.setTier(oid,{...ot,order:t.order});
-        }
-      }));
-    }
+    nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
+    nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
+    row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
+    row.querySelectorAll(".tools button").forEach(b=>b.addEventListener("click",()=>{
+      const a=b.dataset.a;
+      if(a==="del"){
+        if(!confirm(`「${t.name}」の行を削除します。中のカードは未分類に戻ります。`)) return;
+        groups[id].forEach(c=>delete state.pos[c.id]);
+        store.setTier(id,null);
+      } else {
+        const j = a==="up"? i-1 : i+1; if(j<0||j>=tiers.length) return;
+        const [oid,ot]=tiers[j]; state.tiers[id]={...t,order:ot.order}; store.setTier(oid,{...ot,order:t.order});
+      }
+    }));
     const box=row.querySelector(".cards"); groups[id].forEach(c=>box.appendChild(cardEl(c)));
     board.appendChild(row);
   });
-  if(EDITABLE){
-    const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
-    add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
-    board.appendChild(add);
-  }
+  const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
+  add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
+  board.appendChild(add);
   const pool=$("#pool"); pool.innerHTML=""; groups.pool.forEach(c=>pool.appendChild(cardEl(c)));
-  applyFilter(); if(EDITABLE) bindSortable();
+  applyFilter(); bindSortable();
 }
 function bindSortable(){
   document.querySelectorAll(".cards").forEach(el=>{
@@ -288,19 +212,12 @@ function bindSortable(){
       onStart:()=>{dragging=true;},
       onEnd:(ev)=>{
         dragging=false;
-        const id=ev.item.dataset.id, to=ev.to.dataset.tier;
-        const sib=[...ev.to.children].map(n=>n.dataset.id);
-        const k=sib.indexOf(id);
-        const o = x => { const p=state.pos[x]; return p && p.t===to ? p.o : null; };
-        let prev=k>0?o(sib[k-1]):null, next=k<sib.length-1?o(sib[k+1]):null;
-        let val;
-        if(prev==null && next==null) val=Date.now();
-        else if(prev==null) val=next-1;
-        else if(next==null) val=prev+1;
-        else val=(prev+next)/2;
-        if(sib.some(x=>x!==id && o(x)==null)){ sib.forEach((x,i)=>store.setPos(x,{t:to,o:i})); }
-        else store.setPos(id,{t:to,o:val});
-        if(pendingRender){ pendingRender=false; setTimeout(render,50); }
+        // 動かした列の並びをそのまま保存し直す
+        [ev.from, ev.to].forEach(box=>{
+          const to=box.dataset.tier;
+          [...box.children].forEach((n,i)=>{ if(to==="pool") delete state.pos[n.dataset.id]; else state.pos[n.dataset.id]={t:to,o:i}; });
+        });
+        save();
       }});
   });
 }
@@ -313,29 +230,70 @@ function applyFilter(){
   });
 }
 
-// ---- タブ・モード・説明文 ----
-const modeHash = m => "#"+BOARD.key+(m==="shared"?"":"/"+m);
-$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}${MODE==="mine"?"/mine":MODE==="list"?"/list":""}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
-$("#modes").innerHTML = [["shared","みんなで編集"],["mine","自分のティア表"],["list","ほかの人のティア表"]]
-  .map(([m,n])=>`<a href="${modeHash(m)}" class="${MODE===m||(MODE==="view"&&m==="list")?"on":""}">${n}</a>`).join("");
-document.body.classList.add("mode-"+MODE);
-const show = (sel, on) => document.querySelectorAll(sel).forEach(e=>e.style.display = on ? "" : "none");
-show("#btnBackup,#btnRestore", MODE==="shared");
-show("#btnReset,#nameGrp,#pubGrp", MODE==="mine");
-show("#btnCopy", MODE==="shared" || MODE==="view");
-show("#listView", MODE==="list");
-show("#editView", MODE!=="list");
-show("#btnPng", MODE!=="list");
-if(!EDITABLE) $("#note").removeAttribute("contenteditable");
+// ---- 画像に埋め込むコード（Tier表の再現用） ----
+const CODE_COLS = 200;          // 横のマス数（画像の幅を200等分）
+function crc16(b){ let c=0xFFFF; for(const x of b){ c^=x<<8; for(let i=0;i<8;i++) c = (c&0x8000) ? ((c<<1)^0x1021)&0xFFFF : (c<<1)&0xFFFF; } return c; }
+function encodeState(){
+  const te=new TextEncoder(), out=[0x49,0x47,1, BOARDS.indexOf(BOARD)];
+  const tiers=sortedTiers(); out.push(tiers.length);
+  for(const [id,t] of tiers){
+    const hex=(t.color||"#cccccc").replace("#",""); out.push(parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0);
+    const nb=[...te.encode(t.name)].slice(0,60); out.push(nb.length, ...nb);
+    const ids=CARDS.filter(c=>tierOf(c.id)===id).sort((a,b)=>state.pos[a.id].o-state.pos[b.id].o).map(c=>CARDS.indexOf(c));
+    out.push(ids.length, ...ids);
+  }
+  const note=[...te.encode((state.meta&&state.meta.note)||"")].slice(0,600); out.push(note.length>>8, note.length&255, ...note);
+  const c=crc16(out); out.push(c>>8, c&255);
+  return out;
+}
+function decodeState(bytes){
+  if(bytes.length<8 || bytes[0]!==0x49 || bytes[1]!==0x47) throw new Error("magic");
+  const body=bytes.slice(0,-2), c=(bytes[bytes.length-2]<<8)|bytes[bytes.length-1];
+  if(crc16(body)!==c) throw new Error("crc");
+  const td=new TextDecoder(); let p=3;
+  const boardIdx=bytes[p++], n=bytes[p++]; const tiers={}, pos={};
+  for(let i=0;i<n;i++){
+    const color="#"+[bytes[p],bytes[p+1],bytes[p+2]].map(x=>x.toString(16).padStart(2,"0")).join(""); p+=3;
+    const nl=bytes[p++]; const name=td.decode(new Uint8Array(bytes.slice(p,p+nl))); p+=nl;
+    const id="t"+(i+1); tiers[id]={name,color,order:i};
+    const cnt=bytes[p++]; for(let k=0;k<cnt;k++){ const c=CARDS[bytes[p++]]; if(c) pos[c.id]={t:id,o:k}; }
+  }
+  const nlen=(bytes[p]<<8)|bytes[p+1]; p+=2; const note=td.decode(new Uint8Array(bytes.slice(p,p+nlen)));
+  return {board:BOARDS[boardIdx]||BOARD, data:{tiers,pos,meta:{note}}};
+}
+function drawCode(ctx, W, top, bytes){
+  // 下から：余白1行・タイミング行・長さ行・データ行（上から順）
+  const B=W/CODE_COLS, bits=[]; bytes.forEach(x=>{ for(let i=7;i>=0;i--) bits.push((x>>i)&1); });
+  const D=Math.ceil(bits.length/CODE_COLS), H=(D+3)*B;
+  ctx.fillStyle="#fff"; ctx.fillRect(0,top,W,H);
+  const cell=(col,rowFromBottom,on)=>{ if(on){ ctx.fillStyle="#000"; ctx.fillRect(Math.round(col*B), Math.round(top+H-(rowFromBottom+1)*B), Math.ceil(B), Math.ceil(B)); } };
+  for(let c=0;c<CODE_COLS;c++) cell(c,1,c%2===0);
+  const L=bytes.length; for(let r=0;r<3;r++) for(let i=0;i<16;i++) cell(r*16+i, 2, (L>>(15-i))&1);
+  for(let i=0;i<bits.length;i++){ const r=Math.floor(i/CODE_COLS), c=i%CODE_COLS; cell(c, 3+(D-1-r), bits[i]); }
+  return H;
+}
+function readCode(img){
+  const W=img.naturalWidth, Hh=img.naturalHeight; const cv=document.createElement("canvas"); cv.width=W; cv.height=Hh;
+  const ctx=cv.getContext("2d"); ctx.drawImage(img,0,0); const px=ctx.getImageData(0,0,W,Hh).data;
+  const B=W/CODE_COLS;
+  const lum=(col,rowFromBottom)=>{ const cx=(col+0.5)*B, cy=Hh-(rowFromBottom+0.5)*B, r=Math.max(1,B*0.2); let s=0,n=0;
+    for(let y=Math.round(cy-r);y<=Math.round(cy+r);y++) for(let x=Math.round(cx-r);x<=Math.round(cx+r);x++){ if(x<0||y<0||x>=W||y>=Hh) continue; const i=(y*W+x)*4; s+=px[i]*0.3+px[i+1]*0.59+px[i+2]*0.11; n++; }
+    return n? s/n : 255; };
+  let blk=0,wht=0; for(let c=0;c<CODE_COLS;c++){ if(c%2===0) blk+=lum(c,1); else wht+=lum(c,1); }
+  blk/=CODE_COLS/2; wht/=CODE_COLS/2; if(wht-blk<60) throw new Error("timing");
+  const th=(blk+wht)/2, bit=(c,r)=> lum(c,r)<th ? 1 : 0;
+  let L=0; for(let i=0;i<16;i++){ const v=bit(i,2)+bit(16+i,2)+bit(32+i,2); L=(L<<1)|(v>=2?1:0); }
+  if(L<8||L>4000) throw new Error("len");
+  const nbits=L*8, D=Math.ceil(nbits/CODE_COLS), bytes=[];
+  for(let i=0;i<nbits;i+=8){ let x=0; for(let k=0;k<8;k++){ const j=i+k, r=Math.floor(j/CODE_COLS), c=j%CODE_COLS; x=(x<<1)|bit(c,3+(D-1-r)); } bytes.push(x); }
+  return bytes;
+}
+
+// ---- タブ・説明文 ----
+$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
+document.title = "囲碁シル Tier表（"+BOARD.name+"）";
 $("#note").addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); e.target.blur();} });
-$("#note").addEventListener("blur",e=>{ if(!EDITABLE) return; const v=e.target.textContent.trim().slice(0,200); if(v!==((state.meta&&state.meta.note)||"")) store.setNote(v); });
-const helpText = {
-  shared:"カードをドラッグして並べ替えると、全員の画面に反映され自動で保存されます。ティア名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。大きく動かす前は「バックアップを作る」を押しておくと、いつでも元に戻せます。",
-  mine:"あなただけが編集できるティア表です。並べた内容は自動で保存されますが、ほかの人には見えません。「公開する」を押すと、その時点の内容が表示名つきで「ほかの人のティア表」に並びます（並べ直したら「公開を更新」）。同じブラウザで開けば、いつでも続きから編集できます（ブラウザのデータを消すと編集できなくなります）。",
-  view:"ほかの人のティア表です（見るだけ）。「コピーして自分のティア表にする」で、これをもとに自分のティア表を作れます。",
-  list:""
-};
-$("#help").textContent = helpText[MODE];
+$("#note").addEventListener("blur",e=>{ const v=e.target.textContent.trim().slice(0,200); if(v!==((state.meta&&state.meta.note)||"")) store.setNote(v); });
 
 // ---- 操作パネル ----
 document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
@@ -353,18 +311,26 @@ $("#size").addEventListener("change",e=>{
   else { st.removeProperty("--per"); st.setProperty("--card", e.target.value+"px"); }
 });
 $("#shotClose").onclick=()=>$("#shot").classList.remove("on");
-let viewName = "";
+
 async function makePng(){
   const W=1100;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
-  const who = MODE==="mine" ? ($("#myname").value.trim()||"名無し") : MODE==="view" ? viewName : "";
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${who?"（"+esc(who)+"）":""}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc($("#note").textContent)}</div>`;
-  wrap.appendChild($("#board").cloneNode(true)); document.body.appendChild(wrap);
-  let canvas;
-  try{ canvas=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc($("#note").textContent)}</div>`;
+  const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.classList.remove("dim")); wrap.appendChild(clone); document.body.appendChild(wrap);
+  let shot;
+  try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
   finally{ wrap.remove(); }
-  const blob=await new Promise(r=>canvas.toBlob(r,"image/png"));
+  // 下に再現用コードを付ける
+  const bytes=encodeState(), PW=shot.width, B=PW/CODE_COLS, capH=Math.round(B*3);
+  const D=Math.ceil(bytes.length*8/CODE_COLS), codeH=(D+3)*B;
+  const cv=document.createElement("canvas"); cv.width=PW; cv.height=Math.ceil(shot.height+capH+codeH);
+  const ctx=cv.getContext("2d"); ctx.drawImage(shot,0,0);
+  ctx.fillStyle="#fff"; ctx.fillRect(0,shot.height,PW,cv.height-shot.height);
+  ctx.fillStyle="#666"; ctx.font=`${Math.round(B*1.4)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("▼ このコードを「画像取込」で読み込むと、このTier表を編集できます", PW/2, shot.height+capH/2);
+  drawCode(ctx, PW, cv.height-codeH, bytes);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
   const name="igosil_tier_"+BOARD.key+".png";
   return {blob, file:new File([blob],name,{type:"image/png"}), name};
 }
@@ -377,97 +343,29 @@ $("#btnPng").onclick=async()=>{
   if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
   const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
 };
-$("#btnBackup").onclick=()=>{
-  if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
-  const key=Date.now();
-  db.ref("backups/"+BOARD.key+"/"+key).set({at:key,tiers:state.tiers,pos:state.pos,meta:state.meta||{}}).then(()=>toast("バックアップを作りました"));
-};
-$("#btnRestore").onclick=async()=>{
-  if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
-  const snap=await db.ref("backups/"+BOARD.key).orderByKey().limitToLast(30).get();
-  const list=$("#bklist"); list.innerHTML="";
-  const items=[]; snap.forEach(s=>{items.push(s.val());});
-  items.reverse().forEach(b=>{
-    const li=document.createElement("li"); const n=Object.keys(b.pos||{}).length;
-    li.innerHTML=`<span>${new Date(b.at).toLocaleString("ja-JP")}（配置 ${n}枚）</span><button>この状態に戻す</button>`;
-    li.querySelector("button").onclick=()=>{ if(confirm("今の並びをこのバックアップの状態に置き換えます。よろしいですか？")){ store.setAll({tiers:b.tiers||{},pos:b.pos||{},meta:b.meta||{}}); $("#dlg").close(); toast("戻しました"); } };
-    list.appendChild(li);
-  });
-  if(!items.length) list.innerHTML="<li>まだバックアップがありません</li>";
-  $("#dlg").showModal();
-};
-$("#dlgClose").onclick=()=>$("#dlg").close();
+$("#btnImport").onclick=()=>$("#fileIn").click();
+$("#fileIn").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f);
+  try{ await img.decode(); }catch(err){ toast("画像を開けませんでした"); return; }
+  let res; try{ res=decodeState(readCode(img)); }catch(err){ console.warn(err); toast("この画像からTier表を読み取れませんでした（「PNGで保存」した画像をそのまま使ってください）"); return; }
+  if(!confirm(`画像の「${res.board.name}」のTier表を読み込みます。今の${res.board.name}の並びは置き換わります。よろしいですか？`)) return;
+  try{ localStorage.setItem(keyOf(res.board.key), JSON.stringify(res.data)); }catch(err){}
+  if(res.board===BOARD){ state=res.data; render(); toast("読み込みました"); } else { location.hash=res.board.key; }
+});
 $("#btnReset").onclick=()=>{
-  if(!confirm("自分のティア表のカードを、すべて未分類に戻します。よろしいですか？")) return;
-  store.setAll({tiers:state.tiers&&Object.keys(state.tiers).length?state.tiers:defaultTiers(), pos:{}, meta:state.meta||{}});
+  if(!confirm(BOARD.name+"のカードを、すべて未分類に戻します。よろしいですか？")) return;
+  store.setAll({tiers:state.tiers, pos:{}, meta:state.meta||{}});
   toast("すべて未分類に戻しました");
 };
-$("#btnCopy").onclick=async()=>{
-  if(!online || !uid){ toast("接続できないためコピーできません"); return; }
-  const mine = await db.ref("userBoards/"+uid+"/"+BOARD.key).get();
-  if(mine.exists() && Object.keys((mine.val()||{}).pos||{}).length && !confirm("今の自分のティア表（"+BOARD.name+"）を、このティア表の内容で置き換えます。よろしいですか？")) return;
-  await db.ref("userBoards/"+uid+"/"+BOARD.key).set({tiers:state.tiers, pos:state.pos, meta:{note:(state.meta&&state.meta.note)||""}});
-  location.hash = BOARD.key+"/mine";
-};
-$("#btnPublish").onclick=async()=>{
-  if(!uid) return;
-  const name=$("#myname").value.trim().slice(0,20);
-  if(!name && !confirm("表示名が空です。「名無し」として公開しますか？")) return;
-  await db.ref("published/"+uid+"/"+BOARD.key).set({tiers:state.tiers, pos:state.pos, meta:{note:(state.meta&&state.meta.note)||""}});
-  await db.ref("profiles/"+uid).update({name, ["pub/"+BOARD.key]: firebase.database.ServerValue.TIMESTAMP});
-  pubAt=Date.now(); dirty=false; updatePubInfo(); toast("公開しました");
-};
-$("#btnUnpublish").onclick=async()=>{
-  if(!uid || !confirm("公開をやめます。ほかの人の一覧から消えます。よろしいですか？")) return;
-  await db.ref("published/"+uid+"/"+BOARD.key).remove();
-  await db.ref("profiles/"+uid+"/pub/"+BOARD.key).remove();
-  pubAt=null; updatePubInfo(); toast("公開をやめました");
-};
-$("#myname").addEventListener("change",e=>{
-  const v=e.target.value.trim().slice(0,20);
-  if(uid) db.ref("profiles/"+uid+"/name").set(v).then(()=>toast("表示名を保存しました"));
-});
-
-// ---- ほかの人のティア表（一覧） ----
-async function renderList(){
-  const box=$("#listView"); box.innerHTML="<p class='note'>読み込み中…</p>";
-  const snap=await db.ref("profiles").get();
-  const rows=[]; snap.forEach(s=>{ const v=s.val()||{}; const t=v.pub&&v.pub[BOARD.key]; if(t) rows.push({uid:s.key,name:v.name||"名無し",t}); });
-  rows.sort((a,b)=>b.t-a.t);
-  box.innerHTML = `<h2>ほかの人のティア表（${BOARD.name}）</h2>` + (rows.length ? `<ul class="ulist">${rows.map(r=>`<li><a href="#${BOARD.key}/u/${encodeURIComponent(r.uid)}">${esc(r.name)}${r.uid===uid?"（あなた）":""}</a><span>${new Date(r.t).toLocaleString("ja-JP")} 公開</span></li>`).join("")}</ul>` : "<p class='note'>まだ公開されているティア表はありません。「自分のティア表」で作って「公開する」を押すと、ここに並びます。</p>");
-}
 
 // ---- 起動 ----
 (async function(){
   CARDS = await (await fetch("cards.json",{cache:"no-cache"})).json();
   CARDS.forEach(c=>CARD[c.id]=c);
   [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });
-  if(!online){
-    let v=null; try{ v=JSON.parse(localStorage.getItem(LOCAL_KEY)); }catch(e){}
-    state = v || (MODE==="mine"?emptyBoard():initialBoard());
-    $("#status").textContent="● この端末だけに保存（Firebase未設定）";
-    render(); return;
-  }
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  db.ref(".info/connected").on("value",s=>{ const st=$("#status"); const on=s.val(); st.textContent=!on?"● 接続が切れています":MODE==="mine"?"● 自分のティア表（自動保存・公開中）":MODE==="view"?"● 見るだけ":MODE==="list"?"● 一覧":"● 同期中（自動保存）"; st.classList.toggle("off",!on); });
-  try{ const cred = firebase.auth().currentUser || (await new Promise(r=>{ const un=firebase.auth().onAuthStateChanged(u=>{un(); r(u);}); })); uid = cred ? cred.uid : (await firebase.auth().signInAnonymously()).user.uid; }catch(e){ console.warn(e); }
-  if(MODE==="list"){ renderList(); return; }
-  if(MODE==="shared"){
-    ref = db.ref("boards/"+BOARD.key);
-    ref.transaction(cur => cur ? undefined : initialBoard()).catch(()=>{});
-  } else if(MODE==="mine"){
-    if(!uid){ toast("自分のティア表を開けませんでした"); return; }
-    ref = db.ref("userBoards/"+uid+"/"+BOARD.key);
-    const prof=(await db.ref("profiles/"+uid).get()).val()||{}; $("#myname").value=prof.name||"";
-    pubAt = prof.pub && prof.pub[BOARD.key] || null; updatePubInfo();
-    const s=await ref.get(); if(!s.exists()){ await ref.set(emptyBoard()); }
-  } else {
-    ref = db.ref("published/"+VIEW_UID+"/"+BOARD.key);
-    viewName = (await db.ref("profiles/"+VIEW_UID+"/name").get()).val() || "名無し";
-    $("#viewTitle").textContent = viewName+" さんのティア表（"+BOARD.name+"）"; $("#viewTitle").style.display="";
-  }
-  ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{},meta:v.meta||{}}; render(); });
+  state = load(BOARD.key) || fromTemplate(INITIAL[BOARD.key]||{});
+  save(); render();
 })();
 </script>
 </body>
