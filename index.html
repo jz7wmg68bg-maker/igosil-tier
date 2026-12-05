@@ -10,6 +10,12 @@
   body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink)}
   header{position:sticky;top:0;z-index:10;background:#1d1f2b;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   header h1{font-size:16px;margin:0 12px 0 0;white-space:nowrap}
+  #tabs{display:flex;gap:4px;margin-right:8px}
+  #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
+  #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
+  #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
+  #note:hover,#note:focus{border-bottom-color:#bbb}
+  #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
   .status{font-size:12px;color:#9fd;margin-right:auto}
   .status.off{color:#fb9}
   button,select,input{font:inherit;font-size:13px}
@@ -30,7 +36,7 @@
   .tools button{border:none;background:rgba(0,0,0,.25);color:#fff;border-radius:4px;font-size:11px;padding:1px 5px;cursor:pointer}
   .tools input[type=color]{width:20px;height:18px;border:none;padding:0;background:none;cursor:pointer}
   .cards{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:4px;min-height:calc(var(--card) + 8px)}
-  .card{width:var(--card);height:var(--card);position:relative;cursor:grab;border-radius:4px;overflow:hidden;background:#ddd;touch-action:none}
+  .card{width:var(--card);height:var(--card);position:relative;cursor:grab;border-radius:4px;overflow:hidden;background-color:#ddd;background-image:url(sprite.webp?v=1);background-size:calc(var(--card) * 12) auto;background-repeat:no-repeat;touch-action:none}
   .card img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
   .card .cap{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:9px;line-height:1.2;padding:1px 2px;text-align:center}
   body.showname .card .cap{display:block}
@@ -54,6 +60,7 @@
 <body>
 <header>
   <h1>囲碁シル 定石カード ティア表</h1>
+  <nav id="tabs"></nav>
   <span id="status" class="status off">接続中…</span>
   <button id="btnPng">PNGで保存</button>
   <button id="btnBackup">バックアップを作る</button>
@@ -79,6 +86,7 @@
   <div class="grp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
 </div>
 <main>
+  <div id="note" contenteditable="true" spellcheck="false"></div>
   <div id="board"></div>
   <div class="pool"><h2>未分類（ここからティアへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
   <p class="note">カードをドラッグして並べ替えると、全員の画面に反映され自動で保存されます。ティア名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。大きく動かす前は「バックアップを作る」を押しておくと、いつでも元に戻せます。</p>
@@ -104,6 +112,11 @@ const firebaseConfig = {
   appId: "1:950745617210:web:a56edcc57ff11ea4da7603"
 };
 
+// ===== ティア表の種類（タブ） =====
+const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"} ];
+const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
+window.addEventListener("hashchange",()=>location.reload());
+
 // ===== 最初のティア（データベースが空のときだけ使う） =====
 const INITIAL = {
   tiers: [
@@ -113,15 +126,17 @@ const INITIAL = {
     {id:"t4", name:"C", color:"#ffff7f"},
     {id:"t5", name:"D", color:"#bfff7f"}
   ],
-  // 例: {"001":"t1", "037":"t2"} のようにカードIDとティアIDを書く。書かないカードは未分類。
-  placement: {}
+  // ボードごとの最初の配置。書かないカードは未分類。
+  placement: { challenge: {"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128"],"t2":["037","040","043","044","046","047","091","092","093","123","124","125","053","008"],"t3":["100","103","031","032","021","022","002","048","109","110","090","077","107","024","108"],"t4":["029","004","007","010","009","016","019","018","025a","025","025b","033","034","036","035","052","049","054","067","068","055","056","057","059","058","060","061","062","063","064","065","069","066","070","071","050","072","073","074","084","075","076","088","078","079","080","081","082","083","085","086","087","089","102","104","105","106","111","112","118","121","114"],"t5":["001","011","012","030","020","013","015","017","014","005","006","023","003","027","028","025e","051","119","026","025d","025c","120","122","117","113","115","116"]}, defense: {} },
+  note: { challenge: "独自の入手性はTierに考慮しない。☆3基準。", defense: "" }
 };
 
+const SPRITE_COLS = 12;
 const $ = s => document.querySelector(s);
 const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); };
 
 let CARDS = [], CARD = {};
-let state = {tiers:{}, pos:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
+let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
 let dragging = false, pendingRender = false;
 const filter = {attr:"", tag:"", kind:"", q:""};
 
@@ -131,27 +146,30 @@ let db = null, ref = null;
 const store = {
   setPos(id, v){ if(online) ref.child("pos/"+id).set(v); else { state.pos[id]=v; saveLocal(); } },
   setTier(id, v){ if(online) ref.child("tiers/"+id).set(v); else { if(v===null) delete state.tiers[id]; else state.tiers[id]=v; saveLocal(); render(); } },
+  setNote(s){ if(online) ref.child("meta/note").set(s); else { state.meta={note:s}; saveLocal(); } },
   setAll(v){ if(online) ref.set(v); else { state = clone(v); saveLocal(); render(); } }
 };
-function saveLocal(){ try{ localStorage.setItem("igosil-tier", JSON.stringify(state)); }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem("igosil-tier-"+BOARD.key, JSON.stringify(state)); }catch(e){} }
 function clone(o){ return JSON.parse(JSON.stringify(o||{})); }
 
 function initialBoard(){
   const tiers={}, pos={};
   INITIAL.tiers.forEach((t,i)=> tiers[t.id]={name:t.name,color:t.color,order:i});
-  let n=0; for(const [cid,tid] of Object.entries(INITIAL.placement)) pos[cid]={t:tid,o:n++};
-  return {tiers,pos};
+  for(const [tid,list] of Object.entries(INITIAL.placement[BOARD.key]||{})) list.forEach((cid,i)=>pos[cid]={t:tid,o:i});
+  return {tiers,pos,meta:{note:INITIAL.note[BOARD.key]||""}};
 }
 
 // ---- 描画 ----
 function cardEl(c){
   const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
-  d.innerHTML=`<img src="img/${c.id}.webp" alt="${c.name}" loading="lazy" crossorigin="anonymous"><div class="cap">${c.name}</div>`;
+  d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
+  d.innerHTML=`<div class="cap">${c.name}</div>`;
   return d;
 }
 function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
 function render(){
   if(dragging){ pendingRender=true; return; }
+  const nt=$("#note"); if(document.activeElement!==nt) nt.textContent=(state.meta&&state.meta.note)||"";
   const board=$("#board"); board.innerHTML="";
   const tiers=Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order);
   const groups={pool:[]}; tiers.forEach(([id])=>groups[id]=[]);
@@ -220,6 +238,12 @@ function applyFilter(){
   });
 }
 
+// ---- タブと説明文 ----
+$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
+document.title = "囲碁シル ティア表（"+BOARD.name+"）";
+$("#note").addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); e.target.blur();} });
+$("#note").addEventListener("blur",e=>{ const v=e.target.textContent.trim().slice(0,200); if(v!==((state.meta&&state.meta.note)||"")) store.setNote(v); });
+
 // ---- 操作パネル ----
 document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
   document.querySelectorAll(`.chip[data-f="${ch.dataset.f}"]`).forEach(x=>x.classList.remove("on"));
@@ -231,23 +255,27 @@ $("#showname").addEventListener("change",e=>document.body.classList.toggle("show
 $("#size").addEventListener("change",e=>document.documentElement.style.setProperty("--card",e.target.value+"px"));
 $("#btnPng").onclick=async()=>{
   toast("画像を作っています…");
-  const canvas=await html2canvas($("#board"),{backgroundColor:"#1d1f2b",useCORS:true,scale:2,ignoreElements:el=>el.classList&&el.classList.contains("addrow")});
-  const a=document.createElement("a"); a.download="igosil_tier.png"; a.href=canvas.toDataURL("image/png"); a.click();
+  const wrap=document.createElement("div"); wrap.style.cssText="position:fixed;left:-99999px;top:0;width:"+$("#board").offsetWidth+"px;background:#1d1f2b;padding:16px;color:#fff";
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${$("#note").textContent}</div>`;
+  wrap.appendChild($("#board").cloneNode(true)); document.body.appendChild(wrap);
+  const canvas=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,ignoreElements:el=>el.classList&&el.classList.contains("addrow")});
+  wrap.remove();
+  const a=document.createElement("a"); a.download="igosil_tier_"+BOARD.key+".png"; a.href=canvas.toDataURL("image/png"); a.click();
 };
 $("#btnBackup").onclick=()=>{
   if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
   const key=Date.now();
-  db.ref("backups/"+key).set({at:key,tiers:state.tiers,pos:state.pos}).then(()=>toast("バックアップを作りました"));
+  db.ref("backups/"+BOARD.key+"/"+key).set({at:key,tiers:state.tiers,pos:state.pos,meta:state.meta||{}}).then(()=>toast("バックアップを作りました"));
 };
 $("#btnRestore").onclick=async()=>{
   if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
-  const snap=await db.ref("backups").orderByKey().limitToLast(30).get();
+  const snap=await db.ref("backups/"+BOARD.key).orderByKey().limitToLast(30).get();
   const list=$("#bklist"); list.innerHTML="";
   const items=[]; snap.forEach(s=>{items.push(s.val());});
   items.reverse().forEach(b=>{
     const li=document.createElement("li"); const n=Object.keys(b.pos||{}).length;
     li.innerHTML=`<span>${new Date(b.at).toLocaleString("ja-JP")}（配置 ${n}枚）</span><button>この状態に戻す</button>`;
-    li.querySelector("button").onclick=()=>{ if(confirm("今の並びをこのバックアップの状態に置き換えます。よろしいですか？")){ store.setAll({tiers:b.tiers||{},pos:b.pos||{}}); $("#dlg").close(); toast("戻しました"); } };
+    li.querySelector("button").onclick=()=>{ if(confirm("今の並びをこのバックアップの状態に置き換えます。よろしいですか？")){ store.setAll({tiers:b.tiers||{},pos:b.pos||{},meta:b.meta||{}}); $("#dlg").close(); toast("戻しました"); } };
     list.appendChild(li);
   });
   if(!items.length) list.innerHTML="<li>まだバックアップがありません</li>";
@@ -262,12 +290,12 @@ $("#dlgClose").onclick=()=>$("#dlg").close();
   [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });
   if(online){
     firebase.initializeApp(firebaseConfig);
-    db = firebase.database(); ref = db.ref("board");
+    db = firebase.database(); ref = db.ref("boards/"+BOARD.key);
     db.ref(".info/connected").on("value",s=>{ const st=$("#status"); st.textContent=s.val()?"● 同期中（自動保存）":"● 接続が切れています"; st.classList.toggle("off",!s.val()); });
     ref.transaction(cur => cur ? undefined : initialBoard()).catch(()=>{});
-    ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{}}; render(); });
+    ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{},meta:v.meta||{}}; render(); });
   } else {
-    let v=null; try{ v=JSON.parse(localStorage.getItem("igosil-tier")); }catch(e){}
+    let v=null; try{ v=JSON.parse(localStorage.getItem("igosil-tier-"+BOARD.key)); }catch(e){}
     state = v || initialBoard();
     $("#status").textContent="● この端末だけに保存（Firebase未設定）";
     render();
