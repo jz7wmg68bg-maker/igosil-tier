@@ -22,6 +22,9 @@
   #tabs{display:flex;gap:4px;margin-right:8px}
   #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
+  .noterow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
+  .noterow #note{margin-bottom:0}
+  #article{font-size:13px;color:#2a6fdb;white-space:nowrap}
   #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
   #note:hover,#note:focus{border-bottom-color:#bbb}
   #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
@@ -120,7 +123,7 @@
   <div class="grp" id="sizeGrp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
 </div>
 <main>
-  <div id="note" contenteditable="true" spellcheck="false"></div>
+  <div class="noterow"><div id="note" contenteditable="true" spellcheck="false"></div><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">詳細は記事参照 ↗</a></div>
   <div id="board"></div>
   <div class="pool"><h2>未分類（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
   <p class="note">カードをドラッグして並べ替えると、このブラウザに自動で保存されます（ほかの人には見えません）。Tier名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。<br>
