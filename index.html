@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>囲碁シル 定石カード ティア表（みんなで編集）</title>
+<style>
+  :root{--bg:#f4f4f8;--panel:#fff;--line:#d9d9e3;--ink:#222;--sub:#666;--card:72px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:10;background:#1d1f2b;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  header h1{font-size:16px;margin:0 12px 0 0;white-space:nowrap}
+  .status{font-size:12px;color:#9fd;margin-right:auto}
+  .status.off{color:#fb9}
+  button,select,input{font:inherit;font-size:13px}
+  header button{background:#33364a;color:#fff;border:1px solid #4a4e66;border-radius:6px;padding:5px 10px;cursor:pointer}
+  header button:hover{background:#44485f}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
+  .bar .grp{display:flex;gap:4px;align-items:center;margin-right:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+  .chip.on{background:#1d1f2b;color:#fff;border-color:#1d1f2b}
+  .bar input[type=search]{border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-width:160px}
+  main{padding:12px 14px 40px}
+  #board{background:#1d1f2b;border-radius:8px;overflow:hidden}
+  .row{display:flex;border-bottom:2px solid #1d1f2b;background:#2a2d3d;min-height:calc(var(--card) + 8px)}
+  .label{width:96px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;position:relative}
+  .label .name{font-weight:800;font-size:20px;color:#111;text-align:center;outline:none;min-width:40px;word-break:break-all}
+  .label .tools{display:none;gap:2px;position:absolute;bottom:2px;left:0;right:0;justify-content:center}
+  .row:hover .label .tools{display:flex}
+  .tools button{border:none;background:rgba(0,0,0,.25);color:#fff;border-radius:4px;font-size:11px;padding:1px 5px;cursor:pointer}
+  .tools input[type=color]{width:20px;height:18px;border:none;padding:0;background:none;cursor:pointer}
+  .cards{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:4px;min-height:calc(var(--card) + 8px)}
+  .card{width:var(--card);height:var(--card);position:relative;cursor:grab;border-radius:4px;overflow:hidden;background:#ddd;touch-action:none}
+  .card img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+  .card .cap{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:9px;line-height:1.2;padding:1px 2px;text-align:center}
+  body.showname .card .cap{display:block}
+  .card.dim{opacity:.18}
+  .sortable-ghost{opacity:.35}
+  .pool{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  .pool h2{font-size:14px;margin:0;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .pool .cards{min-height:90px;background:#fafafe}
+  .addrow{display:flex;justify-content:center;padding:6px;background:#1d1f2b}
+  .addrow button{background:#33364a;color:#fff;border:1px dashed #6a6f8f;border-radius:6px;padding:4px 14px;cursor:pointer}
+  dialog{border:none;border-radius:10px;padding:16px;max-width:520px;width:92%}
+  dialog h3{margin:0 0 8px}
+  dialog ul{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
+  dialog li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}
+  dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .note{font-size:12px;color:var(--sub);margin:10px 2px}
+  #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d1f2b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>囲碁シル 定石カード ティア表</h1>
+  <span id="status" class="status off">接続中…</span>
+  <button id="btnPng">PNGで保存</button>
+  <button id="btnBackup">バックアップを作る</button>
+  <button id="btnRestore">バックアップから戻す</button>
+</header>
+<div class="bar">
+  <div class="grp">属性
+    <span class="chip on" data-f="attr" data-v="">全部</span>
+    <span class="chip" data-f="attr" data-v="地">地</span>
+    <span class="chip" data-f="attr" data-v="宙">宙</span>
+    <span class="chip" data-f="attr" data-v="海">海</span>
+  </div>
+  <div class="grp">入手
+    <span class="chip on" data-f="tag" data-v="">全部</span>
+    <span class="chip" data-f="tag" data-v="N">N</span>
+    <span class="chip" data-f="tag" data-v="R">R</span>
+    <span class="chip" data-f="tag" data-v="旧">旧</span>
+    <span class="chip" data-f="tag" data-v="新">新</span>
+  </div>
+  <div class="grp">定石 <select id="kind"><option value="">全部</option></select></div>
+  <div class="grp"><input id="q" type="search" placeholder="定石名で検索"></div>
+  <div class="grp"><label><input id="showname" type="checkbox"> 名前を表示</label></div>
+  <div class="grp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
+</div>
+<main>
+  <div id="board"></div>
+  <div class="pool"><h2>未分類（ここからティアへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
+  <p class="note">カードをドラッグして並べ替えると、全員の画面に反映され自動で保存されます。ティア名はクリックで書き換え、行にカーソルを合わせると色の変更・並べ替え・削除ができます。大きく動かす前は「バックアップを作る」を押しておくと、いつでも元に戻せます。</p>
+</main>
+<dialog id="dlg">
+  <h3>バックアップから戻す</h3>
+  <ul id="bklist"></ul>
+  <div class="actions"><button id="dlgClose">閉じる</button></div>
+</dialog>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ===== Firebase の設定（プロジェクト作成後に書き換える） =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCz17aI1NzwXkhc0_F77swtpx6fw3m3UpQ",
+  authDomain: "igosil-tiers.firebaseapp.com",
+  databaseURL: "https://igosil-tiers-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "igosil-tiers",
+  appId: "1:950745617210:web:a56edcc57ff11ea4da7603"
+};
+
+// ===== 最初のティア（データベースが空のときだけ使う） =====
+const INITIAL = {
+  tiers: [
+    {id:"t1", name:"S", color:"#ff7f7f"},
+    {id:"t2", name:"A", color:"#ffbf7f"},
+    {id:"t3", name:"B", color:"#ffdf7f"},
+    {id:"t4", name:"C", color:"#ffff7f"},
+    {id:"t5", name:"D", color:"#bfff7f"}
+  ],
+  // 例: {"001":"t1", "037":"t2"} のようにカードIDとティアIDを書く。書かないカードは未分類。
+  placement: {}
+};
+
+const $ = s => document.querySelector(s);
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); };
+
+let CARDS = [], CARD = {};
+let state = {tiers:{}, pos:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
+let dragging = false, pendingRender = false;
+const filter = {attr:"", tag:"", kind:"", q:""};
+
+// ---- 保存先：Firebase（設定済みなら）／この端末だけ（未設定なら） ----
+const online = !String(firebaseConfig.apiKey).includes("REPLACE");
+let db = null, ref = null;
+const store = {
+  setPos(id, v){ if(online) ref.child("pos/"+id).set(v); else { state.pos[id]=v; saveLocal(); } },
+  setTier(id, v){ if(online) ref.child("tiers/"+id).set(v); else { if(v===null) delete state.tiers[id]; else state.tiers[id]=v; saveLocal(); render(); } },
+  setAll(v){ if(online) ref.set(v); else { state = clone(v); saveLocal(); render(); } }
+};
+function saveLocal(){ try{ localStorage.setItem("igosil-tier", JSON.stringify(state)); }catch(e){} }
+function clone(o){ return JSON.parse(JSON.stringify(o||{})); }
+
+function initialBoard(){
+  const tiers={}, pos={};
+  INITIAL.tiers.forEach((t,i)=> tiers[t.id]={name:t.name,color:t.color,order:i});
+  let n=0; for(const [cid,tid] of Object.entries(INITIAL.placement)) pos[cid]={t:tid,o:n++};
+  return {tiers,pos};
+}
+
+// ---- 描画 ----
+function cardEl(c){
+  const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
+  d.innerHTML=`<img src="img/${c.id}.webp" alt="${c.name}" loading="lazy" crossorigin="anonymous"><div class="cap">${c.name}</div>`;
+  return d;
+}
+function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
+function render(){
+  if(dragging){ pendingRender=true; return; }
+  const board=$("#board"); board.innerHTML="";
+  const tiers=Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order);
+  const groups={pool:[]}; tiers.forEach(([id])=>groups[id]=[]);
+  CARDS.forEach(c=>groups[tierOf(c.id)].push(c));
+  const ord = c => { const p=state.pos[c.id]; return (p && p.t===tierOf(c.id)) ? p.o : 1e9+CARDS.indexOf(c); };
+  Object.values(groups).forEach(g=>g.sort((a,b)=>ord(a)-ord(b)));
+  tiers.forEach(([id,t],i)=>{
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=`<div class="label" style="background:${t.color}"><div class="name" contenteditable="true" spellcheck="false"></div>
+      <div class="tools"><input type="color" value="${t.color}" title="色"><button data-a="up" title="上へ">▲</button><button data-a="down" title="下へ">▼</button><button data-a="del" title="この行を削除">✕</button></div></div>
+      <div class="cards" data-tier="${id}"></div>`;
+    const nm=row.querySelector(".name"); nm.textContent=t.name;
+    nm.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault(); nm.blur();} });
+    nm.addEventListener("blur",()=>{ const v=nm.textContent.trim().slice(0,20)||"?"; if(v!==t.name) store.setTier(id,{...t,name:v}); });
+    row.querySelector("input[type=color]").addEventListener("change",e=> store.setTier(id,{...t,color:e.target.value}));
+    row.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+      const a=b.dataset.a;
+      if(a==="del"){
+        if(!confirm(`「${t.name}」の行を削除します。中のカードは未分類に戻ります。`)) return;
+        groups[id].forEach((c,k)=>store.setPos(c.id,{t:"pool",o:Date.now()+k}));
+        store.setTier(id,null);
+      } else {
+        const j = a==="up"? i-1 : i+1; if(j<0||j>=tiers.length) return;
+        const [oid,ot]=tiers[j]; store.setTier(id,{...t,order:ot.order}); store.setTier(oid,{...ot,order:t.order});
+      }
+    }));
+    const box=row.querySelector(".cards"); groups[id].forEach(c=>box.appendChild(cardEl(c)));
+    board.appendChild(row);
+  });
+  const add=document.createElement("div"); add.className="addrow"; add.innerHTML=`<button>＋ 行を追加</button>`;
+  add.querySelector("button").onclick=()=>{ const id="t"+Date.now().toString(36); const max=Math.max(-1,...tiers.map(([,t])=>t.order)); store.setTier(id,{name:"新",color:"#cccccc",order:max+1}); };
+  board.appendChild(add);
+  const pool=$("#pool"); pool.innerHTML=""; groups.pool.forEach(c=>pool.appendChild(cardEl(c)));
+  applyFilter(); bindSortable();
+}
+function bindSortable(){
+  document.querySelectorAll(".cards").forEach(el=>{
+    if(el._sortable) el._sortable.destroy();
+    el._sortable = Sortable.create(el,{group:"cards",animation:120,ghostClass:"sortable-ghost",delay:120,delayOnTouchOnly:true,
+      onStart:()=>{dragging=true;},
+      onEnd:(ev)=>{
+        dragging=false;
+        const id=ev.item.dataset.id, to=ev.to.dataset.tier;
+        const sib=[...ev.to.children].map(n=>n.dataset.id);
+        const k=sib.indexOf(id);
+        const o = x => { const p=state.pos[x]; return p && p.t===to ? p.o : null; };
+        let prev=k>0?o(sib[k-1]):null, next=k<sib.length-1?o(sib[k+1]):null;
+        let val;
+        if(prev==null && next==null) val=Date.now();
+        else if(prev==null) val=next-1;
+        else if(next==null) val=prev+1;
+        else val=(prev+next)/2;
+        // 位置が決められない（未保存の並び）場合は、その列を全部保存し直す
+        if(sib.some(x=>x!==id && o(x)==null)){ sib.forEach((x,i)=>store.setPos(x,{t:to,o:i})); }
+        else store.setPos(id,{t:to,o:val});
+        if(pendingRender){ pendingRender=false; setTimeout(render,50); }
+      }});
+  });
+}
+function applyFilter(){
+  const q=filter.q.trim();
+  document.querySelectorAll(".card").forEach(el=>{
+    const c=CARD[el.dataset.id];
+    const hit=(!filter.attr||c.attr===filter.attr)&&(!filter.tag||c.tag===filter.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
+    el.classList.toggle("dim",!hit);
+  });
+}
+
+// ---- 操作パネル ----
+document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
+  document.querySelectorAll(`.chip[data-f="${ch.dataset.f}"]`).forEach(x=>x.classList.remove("on"));
+  ch.classList.add("on"); filter[ch.dataset.f]=ch.dataset.v; applyFilter();
+}));
+$("#kind").addEventListener("change",e=>{filter.kind=e.target.value; applyFilter();});
+$("#q").addEventListener("input",e=>{filter.q=e.target.value; applyFilter();});
+$("#showname").addEventListener("change",e=>document.body.classList.toggle("showname",e.target.checked));
+$("#size").addEventListener("change",e=>document.documentElement.style.setProperty("--card",e.target.value+"px"));
+$("#btnPng").onclick=async()=>{
+  toast("画像を作っています…");
+  const canvas=await html2canvas($("#board"),{backgroundColor:"#1d1f2b",useCORS:true,scale:2,ignoreElements:el=>el.classList&&el.classList.contains("addrow")});
+  const a=document.createElement("a"); a.download="igosil_tier.png"; a.href=canvas.toDataURL("image/png"); a.click();
+};
+$("#btnBackup").onclick=()=>{
+  if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
+  const key=Date.now();
+  db.ref("backups/"+key).set({at:key,tiers:state.tiers,pos:state.pos}).then(()=>toast("バックアップを作りました"));
+};
+$("#btnRestore").onclick=async()=>{
+  if(!online){ toast("Firebase未設定のためバックアップは使えません"); return; }
+  const snap=await db.ref("backups").orderByKey().limitToLast(30).get();
+  const list=$("#bklist"); list.innerHTML="";
+  const items=[]; snap.forEach(s=>{items.push(s.val());});
+  items.reverse().forEach(b=>{
+    const li=document.createElement("li"); const n=Object.keys(b.pos||{}).length;
+    li.innerHTML=`<span>${new Date(b.at).toLocaleString("ja-JP")}（配置 ${n}枚）</span><button>この状態に戻す</button>`;
+    li.querySelector("button").onclick=()=>{ if(confirm("今の並びをこのバックアップの状態に置き換えます。よろしいですか？")){ store.setAll({tiers:b.tiers||{},pos:b.pos||{}}); $("#dlg").close(); toast("戻しました"); } };
+    list.appendChild(li);
+  });
+  if(!items.length) list.innerHTML="<li>まだバックアップがありません</li>";
+  $("#dlg").showModal();
+};
+$("#dlgClose").onclick=()=>$("#dlg").close();
+
+// ---- 起動 ----
+(async function(){
+  CARDS = await (await fetch("cards.json",{cache:"no-cache"})).json();
+  CARDS.forEach(c=>CARD[c.id]=c);
+  [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });
+  if(online){
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database(); ref = db.ref("board");
+    db.ref(".info/connected").on("value",s=>{ const st=$("#status"); st.textContent=s.val()?"● 同期中（自動保存）":"● 接続が切れています"; st.classList.toggle("off",!s.val()); });
+    ref.transaction(cur => cur ? undefined : initialBoard()).catch(()=>{});
+    ref.on("value",s=>{ const v=s.val()||{}; state={tiers:v.tiers||{},pos:v.pos||{}}; render(); });
+  } else {
+    let v=null; try{ v=JSON.parse(localStorage.getItem("igosil-tier")); }catch(e){}
+    state = v || initialBoard();
+    $("#status").textContent="● この端末だけに保存（Firebase未設定）";
+    render();
+  }
+})();
+</script>
+</body>
+</html>
