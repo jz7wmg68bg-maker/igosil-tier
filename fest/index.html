@@ -23,7 +23,9 @@
   #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
   .noterow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
-  .noterow #note{margin-bottom:0}
+  .noterow #note{margin-bottom:0;flex-basis:100%}
+  #note ul{margin:0;padding-left:1.1em;font-size:min(14px,3.3vw);line-height:1.55}
+  #note li{white-space:nowrap}
   .links{display:flex;gap:14px;white-space:nowrap}
   .links a{font-size:13px;color:#2a6fdb}
   .btns{display:flex;gap:6px;flex-wrap:nowrap}
@@ -37,6 +39,7 @@
   .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
   .bar .grp{display:flex;gap:4px;align-items:center;margin-right:10px}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+  .row1{display:flex;flex-wrap:nowrap;align-items:center;white-space:nowrap}
   .bar .grp .sub{margin-left:8px}
   .chip.on{background:#1d1f2b;color:#fff;border-color:#1d1f2b}
   .bar input[type=search]{border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-width:160px}
@@ -87,7 +90,11 @@
     #tabs a{padding:4px 8px;font-size:12px}
     .bar{padding:6px 8px;gap:4px}
     .bar .grp{margin-right:4px}
-    .chip{padding:3px 8px}
+    .bar{font-size:12px;gap:4px 0}
+    .bar .grp{gap:3px}
+    .chip{padding:2px 6px;font-size:12px}
+    .row1 .grp{margin-right:6px}
+    .bar .grp .sub{margin-left:3px}
     .bar .grp .sub{margin-left:4px}
     .label{width:34px;padding:2px}
     .label .name{font-size:14px;min-width:0}
@@ -113,6 +120,7 @@
   <input type="file" id="fileIn" accept="image/*">
 </header>
 <div class="bar">
+  <div class="row1">
   <div class="grp">属性
     <span class="chip on" data-f="attr" data-v="地">地</span>
     <span class="chip on" data-f="attr" data-v="宙">宙</span>
@@ -127,6 +135,7 @@
     <span class="chip on" data-f="tag" data-v="旧">旧</span>
     <span class="chip on" data-f="tag" data-v="新">新</span>
   </div>
+  </div>
   <div class="grp">定石 <select id="kind"><option value="">全部</option></select></div>
   <div class="grp"><input id="q" type="search" placeholder="定石名で検索"></div>
   <div class="grp"><label><input id="showname" type="checkbox"> 名前を表示</label></div>
@@ -136,7 +145,7 @@
   <div class="noterow"><div id="note"></div><span class="links"><a id="sogo" href="sogo.html" target="_blank" rel="noopener">総合Tier表 ↗</a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></span></div>
   <div id="board"></div>
   <div class="pool"><h2>未評価（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
-  <p class="note">カードをドラッグして並び替えると、このブラウザに自動で保存されます。「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
+  <p class="note">Tier表はこのブラウザに自動で保存されます。「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
 </main>
 <div id="toast"></div>
 <div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
@@ -204,7 +213,7 @@ function normalize(st){
 function sortedTiers(){ return Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order); }
 function render(){
   if(dragging) return;
-  $("#note").textContent=FEST_NOTE;
+  $("#note").innerHTML="<ul>"+FEST_LINES.map(l=>"<li>"+esc(l)+"</li>").join("")+"</ul>";
   const board=$("#board"); board.innerHTML="";
   const tiers=sortedTiers();
   const groups={pool:[]}; tiers.forEach(([id])=>groups[id]=[]);
@@ -317,7 +326,8 @@ function readCode(img){
 // ---- タブ・説明文 ----
 $("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
 document.title = "囲碁シル Tier表（"+BOARD.name+"）";
-const FEST_NOTE="現環境での勝ちやすさ（定石の形＋カード効果）で評価。入手性は考えない。全カード☆3として比べる。分からないカードは未評価のまま。";
+const FEST_LINES=["現環境での勝ちやすさ（定石の形＋カード効果）で評価","入手性は考えない。全カード☆3として比較","分からないカードは未評価でOK"];
+const FEST_NOTE=FEST_LINES.join("\n");
 $("#sogo").href="sogo.html#"+BOARD.key;
 
 // ---- 操作パネル ----
@@ -342,7 +352,7 @@ async function makePng(){
   const W=1100;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc(FEST_NOTE)}</div>`;
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;margin:6px 0 12px"><div style="color:#ccc;line-height:1.5;display:inline-block;text-align:left;font-size:15px">${FEST_LINES.map(l=>"・"+esc(l)).join("<br>")}</div></div>`;
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
