@@ -37,6 +37,7 @@
   .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
   .bar .grp{display:flex;gap:4px;align-items:center;margin-right:10px}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+  .bar .grp .sub{margin-left:8px}
   .chip.on{background:#1d1f2b;color:#fff;border-color:#1d1f2b}
   .bar input[type=search]{border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-width:160px}
   main{padding:12px 14px 40px}
@@ -86,6 +87,8 @@
     #tabs a{padding:4px 8px;font-size:12px}
     .bar{padding:6px 8px;gap:4px}
     .bar .grp{margin-right:4px}
+    .chip{padding:3px 8px}
+    .bar .grp .sub{margin-left:4px}
     .label{width:34px;padding:2px}
     .label .name{font-size:14px;min-width:0}
     .row:hover .label .tools,.row:focus-within .label .tools{display:flex}
@@ -98,6 +101,7 @@
   .export .card{width:72px !important;height:72px !important;background-size:864px auto !important}
   .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
   #fileIn{display:none}
+  .st3{position:absolute;right:0;bottom:0;width:34%;height:17%;display:flex;align-items:center;justify-content:center;background:#1d1f2b;color:#ffd21f;font-weight:800;font-size:calc(var(--card) * 0.15);line-height:1;border-radius:4px 0 4px 0;pointer-events:none;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -113,6 +117,9 @@
     <span class="chip on" data-f="attr" data-v="地">地</span>
     <span class="chip on" data-f="attr" data-v="宙">宙</span>
     <span class="chip on" data-f="attr" data-v="海">海</span>
+    <span class="sub">配置</span>
+    <span class="chip on" data-f="pos" data-v="A">A</span>
+    <span class="chip on" data-f="pos" data-v="B">B</span>
   </div>
   <div class="grp">入手
     <span class="chip on" data-f="tag" data-v="N">N</span>
@@ -154,7 +161,8 @@ const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show
 let CARDS = [], CARD = {};
 let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
 let dragging = false;
-const filter = {attr:new Set(["地","宙","海"]), tag:new Set(["N","R","旧","新"]), kind:"", q:""};
+const POS_AB = {"001":"A","002":"B","003":"A","004":"A","005":"A","006":"B","007":"B","008":"B","009":"A","010":"A","011":"A","012":"A","013":"A","014":"A","015":"A","016":"A","017":"B","018":"B","019":"B","020":"A","021":"A","022":"A","023":"A","024":"B","025":"B","025a":"B","025b":"B","025c":"A","025d":"A","025e":"A","026":"A","027":"A","028":"B","029":"A","030":"A","031":"A","032":"B","033":"A","034":"B","035":"B","036":"B","037":"B","038":"A","039":"A","040":"A","041":"B","042":"B","043":"A","044":"A","045":"B","046":"A","047":"B","048":"B","049":"A","050":"B","051":"A","052":"A","053":"B","054":"B","055":"A","056":"A","057":"A","058":"B","059":"B","060":"A","061":"A","062":"A","063":"B","064":"B","065":"A","066":"A","067":"A","068":"B","069":"B","070":"B","071":"A","072":"A","073":"A","074":"B","075":"A","076":"B","077":"B","078":"B","079":"B","080":"B","081":"A","082":"A","083":"A","084":"A","085":"A","086":"B","087":"B","088":"B","089":"B","090":"B","091":"A","092":"A","093":"B","094":"B","095":"B","096":"A","097":"A","098":"B","099":"B","100":"B","101":"A","102":"A","103":"A","104":"A","105":"B","106":"A","107":"A","108":"A","109":"A","110":"A","111":"A","112":"A","113":"A","114":"B","115":"A","116":"B","117":"B","118":"B","119":"B","120":"A","121":"A","122":"A","123":"A","124":"B","125":"B","126":"B","127":"B","128":"B","129":"B"};   // カード左上のA/B（配置）
+const filter = {pos:new Set(["A","B"]), attr:new Set(["地","宙","海"]), tag:new Set(["N","R","旧","新"]), kind:"", q:""};
 
 // ---- 保存（このブラウザだけ） ----
 const keyOf = k => "igosil-fest-2027-"+k;   // 投稿祭版は通常版と別に保存
@@ -177,7 +185,7 @@ const store = {
 function cardEl(c){
   const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
   d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
-  d.innerHTML=`<div class="cap">${esc(c.name)}</div>`;
+  d.innerHTML=`<div class="cap">${esc(c.name)}</div><span class="st3">★3</span>`;
   return d;
 }
 // 行の色：上から 赤→橙→黄→黄緑→緑…と自動で変える
@@ -232,12 +240,13 @@ function bindSortable(){
 }
 function isHit(c){
   const q=filter.q.trim();
-  return filter.attr.has(c.attr)&&filter.tag.has(c.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
+  return filter.pos.has(POS_AB[c.id]||"A")&&filter.attr.has(c.attr)&&filter.tag.has(c.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
 }
 function filterLabel(){
   const parts=[];
   if(filter.tag.size<4) parts.push(["N","R","旧","新"].filter(v=>filter.tag.has(v)).join("・")||"入手なし");
   if(filter.attr.size<3) parts.push(["地","宙","海"].filter(v=>filter.attr.has(v)).join("・")||"属性なし");
+  if(filter.pos.size<2) parts.push(["A","B"].filter(v=>filter.pos.has(v)).join("・")||"配置なし");
   if(filter.kind) parts.push(filter.kind);
   if(filter.q.trim()) parts.push("「"+filter.q.trim()+"」");
   return parts.join("・");

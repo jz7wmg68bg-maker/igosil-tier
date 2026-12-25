@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>みんなの囲碁シルTier表</title>
+<title>囲碁シル 定石カード 総合Tier表</title>
 <style>
   :root{--card:64px}
   *{box-sizing:border-box}
@@ -15,16 +15,19 @@
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
   main{max-width:1100px;margin:0 auto;padding:14px}
   h2{font-size:22px;margin:4px 0 2px}
-  .lead{color:#444;margin:0 0 12px;font-size:14px}
-  .lead b{color:#c0392b}
+  .lead{color:#444;margin:2px 0 10px;padding-left:1.1em;font-size:min(14px,3.3vw);line-height:1.55}
+  .lead li{white-space:nowrap}
+  .ud{width:.72em;height:1em;display:block}
   .board{border-radius:6px;overflow:hidden;background:#1d1f2b}
   .row{display:flex;border-bottom:2px solid #1d1f2b;background:#2a2d3d;min-height:calc(var(--card) + 8px)}
   .label{width:72px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#111}
   .cards{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:4px}
   .card{width:var(--card);height:var(--card);position:relative;border-radius:4px;overflow:hidden;background-color:#ddd;background-image:url(../sprite.webp?v=2);background-size:calc(var(--card) * 12) auto;background-repeat:no-repeat}
   .mk{position:absolute;bottom:1px;font-size:11px;font-weight:800;line-height:1;padding:2px 3px;border-radius:3px;background:rgba(0,0,0,.72);color:#fff}
-  .mk.few{left:1px}
-  .mk.split{right:1px;background:#d35400}
+  .mks{position:absolute;left:1px;bottom:1px;display:flex;gap:2px}
+  .mks .mk{position:static}
+  .mk.split{display:inline-flex;align-items:center}
+  .st3{position:absolute;right:0;bottom:0;width:34%;height:17%;display:flex;align-items:center;justify-content:center;background:#1d1f2b;color:#ffd21f;font-weight:800;font-size:calc(var(--card) * 0.15);line-height:1;border-radius:4px 0 4px 0;pointer-events:none;letter-spacing:-.02em}
   .legend{font-size:13px;color:#555;margin:8px 2px 18px;line-height:1.7}
   .legend .mk{position:static;display:inline-block;margin:0 2px}
   h3{font-size:15px;margin:18px 0 4px}
@@ -44,16 +47,20 @@
 </head>
 <body>
 <header>
-  <h1>みんなの囲碁シルTier表</h1>
+  <h1>囲碁シル 定石カード 総合Tier表</h1>
   <nav id="tabs"></nav>
 </header>
 <main>
-  <h2 id="ttl"></h2>
-  <p class="lead" id="lead"></p>
+  <ul class="lead">
+    <li>現環境での勝ちやすさ（定石の形＋カード効果）で評価</li>
+    <li>入手性は考えない。全カード☆3として比較</li>
+    <li>分からないカードは未評価でOK</li>
+    <li>Xで共有した画像は総合Tier表に反映</li>
+  </ul>
   <div class="board" id="board"></div>
   <div class="legend">
-    各自のTierをS＝5点〜E＝0点とした平均で段を決めています（☆3基準・入手性は考慮しない）<br>
-    <span class="mk">△</span>＝評価した人がまだ少なく、仮のランクです　<span class="mk split" style="background:#d35400">↕</span>＝人によって評価が分かれています<br>
+    各自のTierをS＝5点〜E＝0点とした平均で段を決めています（全カード☆3として比較・入手性は考えない）<br>
+    <span class="mk">△</span>＝評価した人がまだ少なく、仮のランクです　<span class="mk split"><svg class="ud" viewBox="0 0 10 14"><path d="M5 1v12M1.5 4.5L5 1l3.5 3.5M1.5 9.5L5 13l3.5-3.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></span>＝人によって評価が分かれています<br>
     どの段にもないカードは、まだ誰も評価していません
   </div>
   <h3>評価が分かれているカード</h3>
@@ -61,8 +68,8 @@
   <div class="splits" id="splits"></div>
 </main>
 <footer>
-  主催：囲碁シル ファンDiscord（Tier表や編成の話をしています）→ <a href="#" id="invite">（招待リンク）</a><br>
-  自分のTier表を作る → <a id="mine" href="index.html">囲碁シル 定石カード Tier表</a>
+  Discordに参加する → <a href="https://discord.gg/SEGXWEDPrA" target="_blank" rel="noopener">囲碁シル 攻略&amp;交流チャンネル</a><br>
+  オリジナルTier表を作る → <a id="mine" href="index.html">囲碁シル 定石カード Tier表</a>
 </footer>
 <script>
 const CARDS = [{"id": "001", "name": "秀策のコスミ", "s": 0}, {"id": "002", "name": "鉄壁のツキヌキ", "s": 1}, {"id": "003", "name": "忘却のケイマバサミ", "s": 2}, {"id": "004", "name": "浮遊の二間高ガカリ", "s": 3}, {"id": "005", "name": "シンプル大ゲイマガカリ", "s": 4}, {"id": "006", "name": "秀栄の二間高ガカリ", "s": 5}, {"id": "007", "name": "呉清源【未来予知の型】", "s": 6}, {"id": "008", "name": "外回り大作戦", "s": 7}, {"id": "009", "name": "アルファ碁のケイマ", "s": 8}, {"id": "010", "name": "秀策のコスミ2", "s": 9}, {"id": "011", "name": "新時代のコスミツケ2", "s": 10}, {"id": "012", "name": "新時代のコスミツケ", "s": 11}, {"id": "013", "name": "ロングセラーの一間バサミ", "s": 12}, {"id": "014", "name": "昭和代表ハサミ返しの術", "s": 13}, {"id": "015", "name": "忘却の二間高バサミ", "s": 14}, {"id": "016", "name": "Tの悲劇", "s": 15}, {"id": "017", "name": "千変万化の一間高バサミ", "s": 16}, {"id": "018", "name": "人間風三間高バサミ", "s": 17}, {"id": "019", "name": "ノスタルジー二間高バサミ", "s": 18}, {"id": "020", "name": "亜麻色の髪の乙女", "s": 19}, {"id": "021", "name": "技巧派のツケギリ", "s": 20}, {"id": "022", "name": "AI新手の上コスミ", "s": 21}, {"id": "023", "name": "昭和の三間バサミ", "s": 22}, {"id": "024", "name": "ポピュラー三間バサミ", "s": 23}, {"id": "025", "name": "定石界の長老", "s": 24}, {"id": "025a", "name": "AI流 三間バサミのケイマスベリ", "s": 25}, {"id": "025b", "name": "シンプル二間トビ", "s": 26}, {"id": "025c", "name": "平成のケイマバサミ2", "s": 27}, {"id": "025d", "name": "平成のケイマバサミ", "s": 28}, {"id": "025e", "name": "平成の一間高バサミ", "s": 29}, {"id": "026", "name": "平成の一間高バサミ2", "s": 30}, {"id": "027", "name": "我が道を行くポン抜き定石", "s": 31}, {"id": "028", "name": "ハムカツ式ケイマバサミ", "s": 32}, {"id": "029", "name": "不滅のツケヒキ", "s": 33}, {"id": "030", "name": "不滅のツケヒキ2", "s": 34}, {"id": "031", "name": "ラージナイトディフェンス", "s": 35}, {"id": "032", "name": "空中を目指すカケツギ", "s": 36}, {"id": "033", "name": "イケニエの上ツケ", "s": 37}, {"id": "034", "name": "ベーシック上ツケ", "s": 38}, {"id": "035", "name": "欲張りな上ツケ", "s": 39}, {"id": "036", "name": "上ツケハンバーガー", "s": 40}, {"id": "037", "name": "小ナダレ【凩の型】", "s": 41}, {"id": "038", "name": "ナダレ【アルファ碁の型】", "s": 42}, {"id": "039", "name": "ナダレ【急所アテの型】", "s": 43}, {"id": "040", "name": "小ナダレ【旋の型】", "s": 44}, {"id": "041", "name": "小ナダレ【変幻自在の型】", "s": 45}, {"id": "042", "name": "ナダレ【簡明の型】", "s": 46}, {"id": "043", "name": "小ナダレ【嵐の型】", "s": 47}, {"id": "044", "name": "村正の妖刀【人類の型】", "s": 48}, {"id": "045", "name": "村正の妖刀【未来の型】", "s": 49}, {"id": "046", "name": "村正の妖刀【幻のコウの型】", "s": 50}, {"id": "047", "name": "村正の妖刀【アルファ碁の型】", "s": 51}, {"id": "048", "name": "センちゃんアタッチメント", "s": 52}, {"id": "049", "name": "星のショートケーキ", "s": 53}, {"id": "050", "name": "平和な一間受け", "s": 54}, {"id": "051", "name": "基本のダイレクト三々", "s": 55}, {"id": "052", "name": "安定のスベリ", "s": 56}, {"id": "053", "name": "平成のスベリ 人類のシチョウ", "s": 57}, {"id": "054", "name": "令和のスベリ AIのブツカリ", "s": 58}, {"id": "055", "name": "ベーシックツケ二段", "s": 59}, {"id": "056", "name": "スミはおとりツケ二段", "s": 60}, {"id": "057", "name": "凍ったケーキのツケ二段", "s": 61}, {"id": "058", "name": "スミはおとりツケ二段2", "s": 62}, {"id": "059", "name": "限界突破のツケ二段", "s": 63}, {"id": "060", "name": "未来から来たツケ二段", "s": 64}, {"id": "061", "name": "ポピュラーツケ二段", "s": 65}, {"id": "062", "name": "岩石ガチガチツケ二段", "s": 66}, {"id": "063", "name": "双方カケツギツケ二段", "s": 67}, {"id": "064", "name": "復活のツケ二段", "s": 68}, {"id": "065", "name": "AI風味の一間バサミ", "s": 69}, {"id": "066", "name": "復活の二間高バサミ", "s": 70}, {"id": "067", "name": "ど根性三間高バサミ", "s": 71}, {"id": "068", "name": "AI流 防御の三間高バサミ", "s": 72}, {"id": "069", "name": "迎撃の二間高バサミ", "s": 73}, {"id": "070", "name": "AI流二線カケツギ", "s": 74}, {"id": "071", "name": "アンティーク一間受け", "s": 75}, {"id": "072", "name": "一間受けマロンケーキ", "s": 76}, {"id": "073", "name": "吉田陽一のノゾキ", "s": 77}, {"id": "074", "name": "吉田のノゾキ発展型", "s": 78}, {"id": "075", "name": "AIから飛来する南十字星", "s": 79}, {"id": "076", "name": "安定のダイレクト三々", "s": 80}, {"id": "077", "name": "イケニエのダイレクト三々", "s": 81}, {"id": "078", "name": "乱戦のダイレクト三々", "s": 82}, {"id": "079", "name": "串団子四兄弟", "s": 83}, {"id": "080", "name": "星の砂浜", "s": 84}, {"id": "081", "name": "復活のコスミツケ3", "s": 85}, {"id": "082", "name": "復活のコスミツケ4", "s": 86}, {"id": "083", "name": "復活のコスミツケ", "s": 87}, {"id": "084", "name": "復活のコスミツケ2", "s": 88}, {"id": "085", "name": "AI流 ノビハイ", "s": 89}, {"id": "086", "name": "忘却のツケオサエ", "s": 90}, {"id": "087", "name": "基本のツケノビ", "s": 91}, {"id": "088", "name": "古の置碁定石", "s": 92}, {"id": "089", "name": "アグレッシブ下ツケ", "s": 93}, {"id": "090", "name": "快速の下ツケ", "s": 94}, {"id": "091", "name": "飛刀【セキの型】", "s": 95}, {"id": "092", "name": "飛刀【変幻自在ケイマの型】", "s": 96}, {"id": "093", "name": "飛刀【ポン抜きの型】", "s": 97}, {"id": "094", "name": "飛刀【AI秘技2-2コスミの型】", "s": 98}, {"id": "095", "name": "飛刀【中央バトルの型】", "s": 99}, {"id": "096", "name": "玄玄碁経【釣り竿の図】", "s": 100}, {"id": "097", "name": "玄玄碁経【金井桁】", "s": 101}, {"id": "098", "name": "玄玄碁経【鎮神頭】", "s": 102}, {"id": "099", "name": "玄玄碁経【倒垂蓮】", "s": 103}, {"id": "100", "name": "Tの喜劇", "s": 104}, {"id": "101", "name": "大斜【モダンスタイル】", "s": 105}, {"id": "102", "name": "日本最古のカケ定石", "s": 106}, {"id": "103", "name": "AI流 対目外し根こそぎ戦法", "s": 107}, {"id": "104", "name": "勝ちまくり23世本因坊栄寿の型", "s": 108}, {"id": "105", "name": "AI流 躱しのコスミツケ", "s": 109}, {"id": "106", "name": "道策vs道悦の目外し", "s": 110}, {"id": "107", "name": "黒船来航近代風", "s": 111}, {"id": "108", "name": "黒船来航目外し", "s": 112}, {"id": "109", "name": "三々楽ちん定石", "s": 113}, {"id": "110", "name": "三々楽ちん定石2", "s": 114}, {"id": "111", "name": "昭和生まれの三々2", "s": 115}, {"id": "112", "name": "昭和生まれの三々", "s": 116}, {"id": "113", "name": "燦燦と輝く三々サブウェイ", "s": 117}, {"id": "114", "name": "三々サンドウィッチ", "s": 118}, {"id": "115", "name": "実はクラシック二間ビラキ", "s": 119}, {"id": "116", "name": "温故知新の高目", "s": 120}, {"id": "117", "name": "丈和vs幻庵の高目", "s": 121}, {"id": "118", "name": "蟹のカケツギ", "s": 122}, {"id": "119", "name": "好戦的な高目", "s": 123}, {"id": "120", "name": "ケイマの芸術", "s": 124}, {"id": "121", "name": "実戦的コスミツケ", "s": 125}, {"id": "122", "name": "ケイマの芸術2", "s": 126}, {"id": "123", "name": "大斜【トラップオブナイツ】", "s": 127}, {"id": "124", "name": "大斜【トラップオブナイツ2】", "s": 128}, {"id": "125", "name": "大斜【レッドイヤーズブルードラゴン】", "s": 129}, {"id": "126", "name": "大斜【原始の型】", "s": 130}, {"id": "127", "name": "大斜【簡明の型】", "s": 131}, {"id": "128", "name": "大斜【秀甫vs秀栄の型】", "s": 132}, {"id": "129", "name": "大斜【AI怪奇の型】", "s": 133}];
@@ -79,16 +86,16 @@ function cardEl(c,r){
   const d=document.createElement("div"); d.className="card";
   d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%12)}) calc(var(--card) * ${-Math.floor(c.s/12)})`;
   d.title=`${c.name}（平均${r.avg.toFixed(1)}点・${r.n}人）`;
-  if(r.n<=2) d.insertAdjacentHTML("beforeend",'<span class="mk few">△</span>');
-  if(r.n>=2&&r.sd>=1.0) d.insertAdjacentHTML("beforeend",'<span class="mk split">↕</span>');
+  let m="";
+  if(r.n<=2) m+='<span class="mk few">△</span>';
+  if(r.n>=2&&r.sd>=1.0) m+='<span class="mk split"><svg class="ud" viewBox="0 0 10 14"><path d="M5 1v12M1.5 4.5L5 1l3.5 3.5M1.5 9.5L5 13l3.5-3.5" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></span>';
+  d.insertAdjacentHTML("beforeend",'<span class="st3">★3</span>'+(m?'<span class="mks">'+m+'</span>':''));
   return d;
 }
 $("#tabs").innerHTML=BOARDS.map(b=>`<a href="#${b.key}" class="${b===B?"on":""}">${b.name}</a>`).join("");
 window.addEventListener("hashchange",()=>location.reload());
-document.title="みんなの"+B.name.replace("用","")+"Tier表｜囲碁シル";
-$("#ttl").textContent="みんなの"+B.name.replace("用","")+"Tier表";
+document.title="囲碁シル 定石カード 総合Tier表（"+B.name+"）";
 const D=DATA[B.key];
-$("#lead").innerHTML=`現在<b>${D.voters}人</b>のTier表を合算しています。#囲碁シルTier投稿祭 で募集中`;
 $("#mine").href="index.html#"+B.key;
 const groups=TIERS.map(()=>[]);
 D.rows.forEach(r=>{ if(CARD[r.id]) groups[tierOf(r.avg)].push(r); });
