@@ -75,11 +75,14 @@
     :root{--per:6;--card:calc((100vw - 16px - 34px - 10px - (var(--per) - 1) * 4px) / var(--per))}
     main{padding:8px 8px 40px}
     header{padding:8px}
-    header h1{font-size:14px;width:100%}
+    header h1{font-size:min(14px,3.6vw);width:auto}
+    .hrow1{gap:6px;width:100%}
+    .hrow2{flex-basis:100%}
+    #ctitle{font-size:12px;padding:4px 6px}
     header{gap:6px}
     header button{padding:4px 7px;font-size:11px}
     #tabs{margin-right:0}
-    #tabs a{padding:4px 8px;font-size:12px}
+    #tabs a{padding:3px 7px;font-size:min(12px,3.2vw)}
     .bar{padding:6px 8px;gap:4px}
     .bar .grp{margin-right:4px}
     .bar{font-size:12px;gap:4px 0}
@@ -105,6 +108,18 @@
   .export .card{width:72px !important;height:72px !important;background-size:864px auto !important}
   .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
   #fileIn{display:none}
+  header{flex-wrap:wrap}
+  .hrow1{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+  .hrow1 h1{margin:0}
+  .hrow2{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;flex-wrap:nowrap}
+  .hrow2 .btns{margin-left:auto;flex:none}
+  .btns button{white-space:nowrap;flex:none}
+  #ctitle{flex:1 1 auto;min-width:0;max-width:420px;background:#fff;color:#222;border:none;border-radius:6px;padding:5px 8px;font-size:13px;visibility:hidden}
+  body.custom #ctitle{visibility:visible}
+  #cnote{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:min(14px,3.3vw);line-height:1.55;min-height:3.2em;outline:none;white-space:pre-wrap;color:#333}
+  #cnote:empty:before{content:"ここに説明を入力";color:#aaa}
+  body.custom #sogo{display:none}
+
   .row2{display:flex;flex-wrap:nowrap;align-items:center;gap:0;white-space:nowrap;width:100%}
   .row2 .qg{flex:1 1 auto;min-width:0}
   .row2 .qg input{width:100%;min-width:0 !important}
@@ -136,17 +151,25 @@
   body.detail .card .cap{display:block}
   body.detail .card .cap .dt{display:block;color:#ffd21f;font-weight:700}
   .export .mk{width:15px !important;height:15px !important}
+  header.sg{flex-wrap:nowrap;white-space:nowrap}
+  header.sg h1{min-width:0;margin-right:0}
+  header.sg .btns{margin-left:auto;flex:none}
+  .btns button{white-space:nowrap}
+  .lk{margin:0 2px 10px}
   footer{margin:6px 14px 30px;padding:12px 0;border-top:1px solid #ddd;font-size:13px;color:#555;line-height:1.9}
   footer a{color:#2a6fdb}
-  @media (max-width:640px){ footer{margin:6px 8px 30px} }
+  @media (max-width:640px){ footer{margin:6px 8px 30px}
+    header.sg{gap:5px}
+    header.sg h1{font-size:min(14px,3.5vw);width:auto}
+    header.sg #tabs a{padding:3px 6px;font-size:min(12px,3.2vw)}
+    header.sg button{padding:4px 6px;font-size:min(11px,3vw)} }
 </style>
 </head>
 <body>
-<header>
+<header class="sg">
   <h1>囲碁シル 定石カード 総合Tier表</h1>
   <nav id="tabs"></nav>
-  <span style="margin-right:auto"></span>
-  <div class="btns"><button id="btnPng">PNGで保存</button></div>
+  <div class="btns"><button id="btnPng">画像出力</button></div>
 </header>
 <div class="bar">
   <div class="row1">
@@ -175,15 +198,16 @@
 </div>
 <main>
   <ul class="lead">
-    <li>各自のTierをS＝5点〜E＝0点とした平均</li>
+    <li>投稿Tier表を集計した平均（S：5点〜E：0点）</li>
     <li><span class="mk"><svg viewBox="0 0 12 12"><path d="M6 1.6L10.9 10.4H1.1Z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>＝評価した人が少ないカード</li>
     <li><span class="mk"><svg viewBox="0 0 12 12"><path d="M6 1.2V10.8M2.6 4.4L6 1.2L9.4 4.4M2.6 7.6L6 10.8L9.4 7.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>＝人によって評価が分かれているカード</li>
   </ul>
+  <div class="links lk"><a id="mine" href="index.html" target="_blank" rel="noopener">Tier表を作る ↗</a><a href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></div>
   <div id="board"></div>
+  <p class="note">「画像出力」で現在の表示状態のTier表をPNG保存します。画像下部には、Tier表を再現するためのコードが入ります。画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
 </main>
 <footer>
-  Discordに参加する → <a href="https://discord.gg/SEGXWEDPrA" target="_blank" rel="noopener">囲碁シル 攻略&amp;交流チャンネル</a><br>
-  オリジナルTier表を作る → <a id="mine" href="index.html">囲碁シル 定石カード Tier表</a>
+  Discordに参加する → <a href="https://discord.gg/SEGXWEDPrA" target="_blank" rel="noopener">囲碁シル 攻略&amp;交流チャンネル</a>
 </footer>
 <div id="toast"></div>
 <div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
