@@ -24,8 +24,10 @@
   #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
   .noterow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
   .noterow #note{margin-bottom:0}
-  #article,#sogo{font-size:13px;color:#2a6fdb;white-space:nowrap}
-  #sogo{font-weight:700;color:#c0392b}
+  .links{display:flex;gap:14px;white-space:nowrap}
+  .links a{font-size:13px;color:#2a6fdb}
+  .btns{display:flex;gap:6px;flex-wrap:nowrap}
+  #btnX{background:#000;color:#fff;border-color:#000}
   #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
   
   #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
@@ -72,6 +74,8 @@
   #shot p{color:#fff;font-size:14px;margin:0;text-align:center}
   #shot button{font-size:14px;padding:6px 16px;border-radius:6px;border:none}
   @media (max-width:640px){
+    .links a{font-size:12px}
+    .links{gap:10px}
     :root{--per:6;--card:calc((100vw - 16px - 34px - 10px - (var(--per) - 1) * 4px) / var(--per))}
     main{padding:8px 8px 40px}
     header{padding:8px}
@@ -101,9 +105,7 @@
   <h1>囲碁シル 定石カード Tier表</h1>
   <nav id="tabs"></nav>
   <span style="margin-right:auto"></span>
-  <button id="btnPng">PNGで保存</button>
-  <button id="btnImport">画像取込</button>
-  <button id="btnReset">リセット</button>
+  <div class="btns"><button id="btnX" title="Xに投稿する">𝕏 投稿</button><button id="btnPng">PNGで保存</button><button id="btnImport">画像取込</button><button id="btnReset">リセット</button></div>
   <input type="file" id="fileIn" accept="image/*">
 </header>
 <div class="bar">
@@ -124,11 +126,10 @@
   <div class="grp" id="sizeGrp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
 </div>
 <main>
-  <div class="noterow"><div id="note"></div><a id="sogo" href="sogo.html" target="_blank" rel="noopener"></a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></div>
+  <div class="noterow"><div id="note"></div><span class="links"><a id="sogo" href="sogo.html" target="_blank" rel="noopener">総合Tier表 ↗</a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></span></div>
   <div id="board"></div>
   <div class="pool"><h2>未分類（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
-  <p class="note">カードをドラッグして並べ替えると、このブラウザに自動で保存されます（ほかの人には見えません）。投稿祭の期間中は、段をS〜Eの6段に固定しています。<br>
-  「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます（画像を切り取ったり、大きく縮小したりすると読み取れません）。</p>
+  <p class="note">カードをドラッグして並び替えると、このブラウザに自動で保存されます。「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
 </main>
 <div id="toast"></div>
 <div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
@@ -307,9 +308,7 @@ function readCode(img){
 // ---- タブ・説明文 ----
 $("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
 document.title = "囲碁シル Tier表（"+BOARD.name+"）";
-const FEST_NOTE="#囲碁シルTier投稿祭　☆3基準・入手性は考慮しない・実戦の勝ちやすさで評価・未分類＝未評価";
-const SOGO_COUNT=5;   // 総合Tier表に合算した人数（再集計のたびに更新）
-$("#sogo").textContent="みんなの"+BOARD.name.replace("用","")+"Tier表（現在"+SOGO_COUNT+"人分を合算中）↗";
+const FEST_NOTE="入手性は考慮しない。☆3基準。事前勝率より実戦での勝ちやすさで評価。分からないカードは未分類のまま（Eに置かない）。";
 $("#sogo").href="sogo.html#"+BOARD.key;
 
 // ---- 操作パネル ----
@@ -360,6 +359,11 @@ $("#btnPng").onclick=async()=>{
   }
   if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
   const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
+};
+$("#btnX").onclick=()=>{
+  const t="囲碁シルの定石カードTier表（"+BOARD.name+"）を作りました！\n#囲碁シルTier投稿祭 #囲碁シル\n";
+  window.open("https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent("https://jz7wmg68bg-maker.github.io/igosil-tier/fest/"),"_blank","noopener");
+  toast("「PNGで保存」した画像を投稿に添付してください");
 };
 $("#btnImport").onclick=()=>$("#fileIn").click();
 $("#fileIn").addEventListener("change",async e=>{
