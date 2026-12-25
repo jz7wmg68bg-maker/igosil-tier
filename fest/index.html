@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>囲碁シル 定石カード Tier表（#囲碁シルTier投稿祭）</title>
+<meta name="description" content="囲碁シルの定石カードTier表。ドラッグで並べ替え、属性・入手で絞り込み、PNG保存ができます（ログイン不要）。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jz7wmg68bg-maker.github.io/igosil-tier/fest/">
+<meta property="og:title" content="囲碁シル 定石カード Tier表">
+<meta property="og:description" content="ドラッグで並べ替え、属性・入手で絞り込み、PNG保存ができます（ログイン不要）。">
+<meta property="og:image" content="https://jz7wmg68bg-maker.github.io/igosil-tier/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--bg:#f4f4f8;--panel:#fff;--line:#d9d9e3;--ink:#222;--sub:#666;--card:72px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:10;background:#1d1f2b;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  header h1{font-size:16px;margin:0 12px 0 0;white-space:nowrap}
+  #tabs{display:flex;gap:4px;margin-right:8px}
+  #tabs a{color:#ccd;text-decoration:none;padding:5px 12px;border-radius:6px;border:1px solid #4a4e66;font-size:13px}
+  #tabs a.on{background:#fff;color:#1d1f2b;font-weight:700}
+  .noterow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
+  .noterow #note{margin-bottom:0}
+  #article,#sogo{font-size:13px;color:#2a6fdb;white-space:nowrap}
+  #sogo{font-weight:700;color:#c0392b}
+  #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
+  
+  #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
+  button,select,input{font:inherit;font-size:13px}
+  header button{background:#33364a;color:#fff;border:1px solid #4a4e66;border-radius:6px;padding:5px 10px;cursor:pointer}
+  header button:hover{background:#44485f}
+  .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:13px}
+  .bar .grp{display:flex;gap:4px;align-items:center;margin-right:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer}
+  .chip.on{background:#1d1f2b;color:#fff;border-color:#1d1f2b}
+  .bar input[type=search]{border:1px solid var(--line);border-radius:6px;padding:4px 8px;min-width:160px}
+  main{padding:12px 14px 40px}
+  #board{background:#1d1f2b;border-radius:8px;overflow:hidden}
+  .row{display:flex;border-bottom:2px solid #1d1f2b;background:#2a2d3d;min-height:calc(var(--card) + 8px)}
+  .label{width:96px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;position:relative}
+  .label .name{font-weight:800;font-size:20px;color:#111;text-align:center;outline:none;min-width:40px;word-break:break-all}
+  .label .tools{display:none;gap:2px;position:absolute;bottom:2px;left:0;right:0;justify-content:center}
+  .row:hover .label .tools{display:flex}
+  .tools button{border:none;background:rgba(0,0,0,.25);color:#fff;border-radius:4px;font-size:11px;padding:1px 5px;cursor:pointer}
+  .tools input[type=color]{width:20px;height:18px;border:none;padding:0;background:none;cursor:pointer}
+  .cards{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:4px;min-height:calc(var(--card) + 8px)}
+  .card{width:var(--card);height:var(--card);position:relative;cursor:grab;border-radius:4px;overflow:hidden;background-color:#ddd;background-image:url(../sprite.webp?v=2);background-size:calc(var(--card) * 12) auto;background-repeat:no-repeat;touch-action:none}
+  .card img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+  .card .cap{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:9px;line-height:1.2;padding:1px 2px;text-align:center}
+  body.showname .card .cap{display:block}
+  .card.dim{display:none}
+  .sortable-ghost{opacity:.35}
+  .pool{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+  .pool h2{font-size:14px;margin:0;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .pool .cards{min-height:90px;background:#fafafe}
+  .addrow{display:flex;justify-content:center;padding:6px;background:#1d1f2b}
+  .addrow button{background:#33364a;color:#fff;border:1px dashed #6a6f8f;border-radius:6px;padding:4px 14px;cursor:pointer}
+  dialog{border:none;border-radius:10px;padding:16px;max-width:520px;width:92%}
+  dialog h3{margin:0 0 8px}
+  dialog ul{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
+  dialog li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}
+  dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .note{font-size:12px;color:var(--sub);margin:10px 2px}
+  #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d1f2b;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  #toast.show{opacity:1}
+  #shot{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}
+  #shot.on{display:flex}
+  #shot img{max-width:100%;max-height:75vh;border-radius:6px;background:#1d1f2b}
+  #shot p{color:#fff;font-size:14px;margin:0;text-align:center}
+  #shot button{font-size:14px;padding:6px 16px;border-radius:6px;border:none}
+  @media (max-width:640px){
+    :root{--per:6;--card:calc((100vw - 16px - 34px - 10px - (var(--per) - 1) * 4px) / var(--per))}
+    main{padding:8px 8px 40px}
+    header{padding:8px}
+    header h1{font-size:14px;width:100%}
+    header{gap:6px}
+    header button{padding:4px 7px;font-size:11px}
+    #tabs{margin-right:0}
+    #tabs a{padding:4px 8px;font-size:12px}
+    .bar{padding:6px 8px;gap:4px}
+    .bar .grp{margin-right:4px}
+    .label{width:34px;padding:2px}
+    .label .name{font-size:14px;min-width:0}
+    .row:hover .label .tools,.row:focus-within .label .tools{display:flex}
+    .label .tools{flex-direction:column;position:absolute;left:34px;top:0;bottom:auto;right:auto;background:rgba(0,0,0,.75);padding:3px;border-radius:0 4px 4px 0;z-index:5}
+    .cards{gap:4px;padding:4px}
+    .card .cap{font-size:8px}
+  }
+  .export .label{width:96px !important;padding:4px !important}
+  .export .label .name{font-size:20px !important}
+  .export .card{width:72px !important;height:72px !important;background-size:864px auto !important}
+  .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
+  #fileIn{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>囲碁シル 定石カード Tier表</h1>
+  <nav id="tabs"></nav>
+  <span style="margin-right:auto"></span>
+  <button id="btnPng">PNGで保存</button>
+  <button id="btnImport">画像取込</button>
+  <button id="btnReset">リセット</button>
+  <input type="file" id="fileIn" accept="image/*">
+</header>
+<div class="bar">
+  <div class="grp">属性
+    <span class="chip on" data-f="attr" data-v="地">地</span>
+    <span class="chip on" data-f="attr" data-v="宙">宙</span>
+    <span class="chip on" data-f="attr" data-v="海">海</span>
+  </div>
+  <div class="grp">入手
+    <span class="chip on" data-f="tag" data-v="N">N</span>
+    <span class="chip on" data-f="tag" data-v="R">R</span>
+    <span class="chip on" data-f="tag" data-v="旧">旧</span>
+    <span class="chip on" data-f="tag" data-v="新">新</span>
+  </div>
+  <div class="grp">定石 <select id="kind"><option value="">全部</option></select></div>
+  <div class="grp"><input id="q" type="search" placeholder="定石名で検索"></div>
+  <div class="grp"><label><input id="showname" type="checkbox"> 名前を表示</label></div>
+  <div class="grp" id="sizeGrp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
+</div>
+<main>
+  <div class="noterow"><div id="note"></div><a id="sogo" href="sogo.html" target="_blank" rel="noopener"></a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></div>
+  <div id="board"></div>
+  <div class="pool"><h2>未分類（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
+  <p class="note">カードをドラッグして並べ替えると、このブラウザに自動で保存されます（ほかの人には見えません）。投稿祭の期間中は、段をS〜Eの6段に固定しています。<br>
+  「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます（画像を切り取ったり、大きく縮小したりすると読み取れません）。</p>
+</main>
+<div id="toast"></div>
+<div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+// ===== Tier表の種類（タブ） =====
+const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"} ];
+const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
+window.addEventListener("hashchange",()=>location.reload());
+
+// ===== 初めて開いたときの状態 =====
+const INITIAL = {"challenge":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","048","091","092","093","123","124","125","008","090","053","100"],"t3":["004","005","006","007","023","024","025","025a","025b","025c","025d","025e","026","033","034","035","036","055","056"],"t4":["057","058","059","081","082","083","084","085","086","087","088","089","106","107","108","120","121","122"],"t5":["001","002","003","009","010","011","012","013","014","015","016","017","018","019","020","021","022","027","028","029","030","031","032","049","050","051","052","054","060","061","062","063"],"t6":["064","065","066","067","068","069","070","071","072","073","074","075","076","077","078","079","080","102","103","104","105","109","110","111","112","113","114","115","116","117","118","119"]}},"defense":{"tiers":[{"id":"t1","name":"S","color":""},{"id":"t2","name":"A","color":""},{"id":"t3","name":"B","color":""},{"id":"t4","name":"C","color":""},{"id":"t5","name":"D","color":""},{"id":"t6","name":"E","color":""}],"note":"入手性はTierに考慮しない。☆3基準。","placement":{"t1":["038","039","041","042","045","096","097","098","099","094","095","126","127","101","128","129"],"t2":["037","040","043","044","046","047","048","091","092","093","123","124","125","008","090","053","100"],"t3":["004","005","006","007","023","024","025","025a","025b","025c","025d","025e","026","033","034","035","036","055","056"],"t4":["057","058","059","081","082","083","084","085","086","087","088","089","106","107","108","120","121","122"],"t5":["001","002","003","009","010","011","012","013","014","015","016","017","018","019","020","021","022","027","028","029","030","031","032","049","050","051","052","054","060","061","062","063"],"t6":["064","065","066","067","068","069","070","071","072","073","074","075","076","077","078","079","080","102","103","104","105","109","110","111","112","113","114","115","116","117","118","119"]}}};
+const DEFAULT_TIERS = INITIAL.challenge.tiers;
+
+const SPRITE_COLS = 12;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2800); };
+
+let CARDS = [], CARD = {};
+let state = {tiers:{}, pos:{}, meta:{}};      // tiers: {id:{name,color,order}}, pos: {cardId:{t,o}}
+let dragging = false;
+const filter = {attr:new Set(["地","宙","海"]), tag:new Set(["N","R","旧","新"]), kind:"", q:""};
+
+// ---- 保存（このブラウザだけ） ----
+const keyOf = k => "igosil-fest-2027-"+k;   // 投稿祭版は通常版と別に保存
+function save(){ try{ localStorage.setItem(keyOf(BOARD.key), JSON.stringify(state)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(keyOf(k))); }catch(e){ return null; } }
+function fromTemplate(t){
+  const tiers={}, pos={};
+  (t.tiers||DEFAULT_TIERS).forEach((x,i)=> tiers[x.id]={name:x.name,color:x.color,order:i});
+  for(const [tid,list] of Object.entries(t.placement||{})) list.forEach((cid,i)=>pos[cid]={t:tid,o:i});
+  return {tiers,pos,meta:{note:t.note||""}};
+}
+const store = {
+  setPos(id, v){ state.pos[id]=v; save(); },
+  setTier(id, v){ if(v===null) delete state.tiers[id]; else state.tiers[id]=v; save(); render(); },
+  setNote(s){ state.meta={note:s}; save(); },
+  setAll(v){ state=JSON.parse(JSON.stringify(v)); save(); render(); }
+};
+
+// ---- 描画 ----
+function cardEl(c){
+  const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
+  d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
+  d.innerHTML=`<div class="cap">${esc(c.name)}</div>`;
+  return d;
+}
+// 行の色：上から 赤→橙→黄→黄緑→緑…と自動で変える
+function autoColor(i,n){ const span=Math.min(240, 30*Math.max(n-1,1)); const h=n<=1?0:Math.round(i*span/(n-1)); return `hsl(${h},100%,74%)`; }
+function hslToHex(i,n){ const span=Math.min(240, 30*Math.max(n-1,1)); const hh=(n<=1?0:i*span/(n-1))/360, s=1, l=0.74;
+  const f=k=>{ const a=s*Math.min(l,1-l); const kk=(k+hh*12)%12; return Math.round(255*(l-a*Math.max(-1,Math.min(kk-3,9-kk,1)))); };
+  return "#"+[f(0),f(8),f(4)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function tierOf(id){ const p=state.pos[id]; return p && state.tiers[p.t] ? p.t : "pool"; }
+const FIXED=["S","A","B","C","D","E"];
+function normalize(st){
+  const tiers={}, pos={}; FIXED.forEach((n,i)=>tiers["t"+(i+1)]={name:n,color:"",order:i});
+  const map={}; for(const [id,t] of Object.entries(st.tiers||{})){ const k=FIXED.indexOf(String(t.name).trim().toUpperCase()); if(k>=0) map[id]="t"+(k+1); }
+  for(const [cid,p] of Object.entries(st.pos||{})) if(p&&map[p.t]) pos[cid]={t:map[p.t],o:p.o};
+  return {tiers,pos,meta:{note:FEST_NOTE}};
+}
+function sortedTiers(){ return Object.entries(state.tiers).sort((a,b)=>a[1].order-b[1].order); }
+function render(){
+  if(dragging) return;
+  $("#note").textContent=FEST_NOTE;
+  const board=$("#board"); board.innerHTML="";
+  const tiers=sortedTiers();
+  const groups={pool:[]}; tiers.forEach(([id])=>groups[id]=[]);
+  CARDS.forEach(c=>groups[tierOf(c.id)].push(c));
+  const ord = c => { const p=state.pos[c.id]; return (p && p.t===tierOf(c.id)) ? p.o : 1e9+CARDS.indexOf(c); };
+  Object.values(groups).forEach(g=>g.sort((a,b)=>ord(a)-ord(b)));
+  tiers.forEach(([id,t],i)=>{
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=`<div class="label" style="background:${autoColor(i,tiers.length)}"><div class="name"></div></div>
+      <div class="cards" data-tier="${id}"></div>`;
+    const nm=row.querySelector(".name"); nm.textContent=t.name;
+    const box=row.querySelector(".cards"); groups[id].forEach(c=>box.appendChild(cardEl(c)));
+    board.appendChild(row);
+  });
+  const pool=$("#pool"); pool.innerHTML=""; groups.pool.forEach(c=>pool.appendChild(cardEl(c)));
+  applyFilter(); bindSortable();
+}
+function bindSortable(){
+  document.querySelectorAll(".cards").forEach(el=>{
+    if(el._sortable) el._sortable.destroy();
+    el._sortable = Sortable.create(el,{group:"cards",animation:120,ghostClass:"sortable-ghost",delay:120,delayOnTouchOnly:true,
+      onStart:()=>{dragging=true;},
+      onEnd:(ev)=>{
+        dragging=false;
+        // 動かした列の並びをそのまま保存し直す
+        [ev.from, ev.to].forEach(box=>{
+          const to=box.dataset.tier;
+          [...box.children].forEach((n,i)=>{ if(to==="pool") delete state.pos[n.dataset.id]; else state.pos[n.dataset.id]={t:to,o:i}; });
+        });
+        save();
+      }});
+  });
+}
+function isHit(c){
+  const q=filter.q.trim();
+  return filter.attr.has(c.attr)&&filter.tag.has(c.tag)&&(!filter.kind||c.kind===filter.kind)&&(!q||c.name.includes(q));
+}
+function filterLabel(){
+  const parts=[];
+  if(filter.tag.size<4) parts.push(["N","R","旧","新"].filter(v=>filter.tag.has(v)).join("・")||"入手なし");
+  if(filter.attr.size<3) parts.push(["地","宙","海"].filter(v=>filter.attr.has(v)).join("・")||"属性なし");
+  if(filter.kind) parts.push(filter.kind);
+  if(filter.q.trim()) parts.push("「"+filter.q.trim()+"」");
+  return parts.join("・");
+}
+function applyFilter(){
+  document.querySelectorAll(".card").forEach(el=>el.classList.toggle("dim",!isHit(CARD[el.dataset.id])));
+}
+
+// ---- 画像に埋め込むコード（Tier表の再現用） ----
+const CODE_COLS = 200;          // 横のマス数（画像の幅を200等分）
+function crc16(b){ let c=0xFFFF; for(const x of b){ c^=x<<8; for(let i=0;i<8;i++) c = (c&0x8000) ? ((c<<1)^0x1021)&0xFFFF : (c<<1)&0xFFFF; } return c; }
+function encodeState(){
+  const te=new TextEncoder(), out=[0x49,0x47,1, BOARDS.indexOf(BOARD)];
+  const tiers=sortedTiers(); out.push(tiers.length);
+  for(const [ti,[id,t]] of tiers.entries()){
+    const hex=hslToHex(ti,tiers.length).replace("#",""); out.push(parseInt(hex.slice(0,2),16)||0, parseInt(hex.slice(2,4),16)||0, parseInt(hex.slice(4,6),16)||0);
+    const nb=[...te.encode(t.name)].slice(0,60); out.push(nb.length, ...nb);
+    const ids=CARDS.filter(c=>tierOf(c.id)===id&&isHit(c)).sort((a,b)=>state.pos[a.id].o-state.pos[b.id].o).map(c=>CARDS.indexOf(c));
+    out.push(ids.length, ...ids);
+  }
+  const note=[...te.encode((state.meta&&state.meta.note)||"")].slice(0,600); out.push(note.length>>8, note.length&255, ...note);
+  const c=crc16(out); out.push(c>>8, c&255);
+  return out;
+}
+function decodeState(bytes){
+  if(bytes.length<8 || bytes[0]!==0x49 || bytes[1]!==0x47) throw new Error("magic");
+  const body=bytes.slice(0,-2), c=(bytes[bytes.length-2]<<8)|bytes[bytes.length-1];
+  if(crc16(body)!==c) throw new Error("crc");
+  const td=new TextDecoder(); let p=3;
+  const boardIdx=bytes[p++], n=bytes[p++]; const tiers={}, pos={};
+  for(let i=0;i<n;i++){
+    const color="#"+[bytes[p],bytes[p+1],bytes[p+2]].map(x=>x.toString(16).padStart(2,"0")).join(""); p+=3;
+    const nl=bytes[p++]; const name=td.decode(new Uint8Array(bytes.slice(p,p+nl))); p+=nl;
+    const id="t"+(i+1); tiers[id]={name,color,order:i};
+    const cnt=bytes[p++]; for(let k=0;k<cnt;k++){ const c=CARDS[bytes[p++]]; if(c) pos[c.id]={t:id,o:k}; }
+  }
+  const nlen=(bytes[p]<<8)|bytes[p+1]; p+=2; const note=td.decode(new Uint8Array(bytes.slice(p,p+nlen)));
+  return {board:BOARDS[boardIdx]||BOARD, data:{tiers,pos,meta:{note}}};
+}
+function drawCode(ctx, W, top, bytes){
+  // 下から：余白1行・タイミング行・長さ行・データ行（上から順）
+  const B=W/CODE_COLS, bits=[]; bytes.forEach(x=>{ for(let i=7;i>=0;i--) bits.push((x>>i)&1); });
+  const D=Math.ceil(bits.length/CODE_COLS), H=(D+3)*B;
+  ctx.fillStyle="#fff"; ctx.fillRect(0,top,W,H);
+  const cell=(col,rowFromBottom,on)=>{ if(on){ ctx.fillStyle="#000"; ctx.fillRect(Math.round(col*B), Math.round(top+H-(rowFromBottom+1)*B), Math.ceil(B), Math.ceil(B)); } };
+  for(let c=0;c<CODE_COLS;c++) cell(c,1,c%2===0);
+  const L=bytes.length; for(let r=0;r<3;r++) for(let i=0;i<16;i++) cell(r*16+i, 2, (L>>(15-i))&1);
+  for(let i=0;i<bits.length;i++){ const r=Math.floor(i/CODE_COLS), c=i%CODE_COLS; cell(c, 3+(D-1-r), bits[i]); }
+  return H;
+}
+function readCode(img){
+  const W=img.naturalWidth, Hh=img.naturalHeight; const cv=document.createElement("canvas"); cv.width=W; cv.height=Hh;
+  const ctx=cv.getContext("2d"); ctx.drawImage(img,0,0); const px=ctx.getImageData(0,0,W,Hh).data;
+  const B=W/CODE_COLS;
+  const lum=(col,rowFromBottom)=>{ const cx=(col+0.5)*B, cy=Hh-(rowFromBottom+0.5)*B, r=Math.max(1,B*0.2); let s=0,n=0;
+    for(let y=Math.round(cy-r);y<=Math.round(cy+r);y++) for(let x=Math.round(cx-r);x<=Math.round(cx+r);x++){ if(x<0||y<0||x>=W||y>=Hh) continue; const i=(y*W+x)*4; s+=px[i]*0.3+px[i+1]*0.59+px[i+2]*0.11; n++; }
+    return n? s/n : 255; };
+  let blk=0,wht=0; for(let c=0;c<CODE_COLS;c++){ if(c%2===0) blk+=lum(c,1); else wht+=lum(c,1); }
+  blk/=CODE_COLS/2; wht/=CODE_COLS/2; if(wht-blk<60) throw new Error("timing");
+  const th=(blk+wht)/2, bit=(c,r)=> lum(c,r)<th ? 1 : 0;
+  let L=0; for(let i=0;i<16;i++){ const v=bit(i,2)+bit(16+i,2)+bit(32+i,2); L=(L<<1)|(v>=2?1:0); }
+  if(L<8||L>4000) throw new Error("len");
+  const nbits=L*8, D=Math.ceil(nbits/CODE_COLS), bytes=[];
+  for(let i=0;i<nbits;i+=8){ let x=0; for(let k=0;k<8;k++){ const j=i+k, r=Math.floor(j/CODE_COLS), c=j%CODE_COLS; x=(x<<1)|bit(c,3+(D-1-r)); } bytes.push(x); }
+  return bytes;
+}
+
+// ---- タブ・説明文 ----
+$("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
+document.title = "囲碁シル Tier表（"+BOARD.name+"）";
+const FEST_NOTE="#囲碁シルTier投稿祭　☆3基準・入手性は考慮しない・実戦の勝ちやすさで評価・未分類＝未評価";
+const SOGO_COUNT=5;   // 総合Tier表に合算した人数（再集計のたびに更新）
+$("#sogo").textContent="みんなの"+BOARD.name.replace("用","")+"Tier表（現在"+SOGO_COUNT+"人分を合算中）↗";
+$("#sogo").href="sogo.html#"+BOARD.key;
+
+// ---- 操作パネル ----
+document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
+  const set=filter[ch.dataset.f], v=ch.dataset.v;
+  if(set.has(v)) set.delete(v); else set.add(v);
+  ch.classList.toggle("on",set.has(v)); applyFilter();
+}));
+$("#kind").addEventListener("change",e=>{filter.kind=e.target.value; applyFilter();});
+$("#q").addEventListener("input",e=>{filter.q=e.target.value; applyFilter();});
+$("#showname").addEventListener("change",e=>document.body.classList.toggle("showname",e.target.checked));
+const isPhone = () => matchMedia("(max-width:640px)").matches;
+const PER = {"56":7, "72":6, "96":5};   // スマホでの1行あたりの枚数（小・中・大）
+$("#size").addEventListener("change",e=>{
+  const st=document.documentElement.style;
+  if(isPhone()){ st.removeProperty("--card"); st.setProperty("--per", PER[e.target.value]); }
+  else { st.removeProperty("--per"); st.setProperty("--card", e.target.value+"px"); }
+});
+$("#shotClose").onclick=()=>$("#shot").classList.remove("on");
+
+async function makePng(){
+  const W=1100;
+  const wrap=document.createElement("div"); wrap.className="export";
+  wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;color:#ccc;margin:4px 0 12px">${esc(FEST_NOTE)}</div>`;
+  const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); wrap.appendChild(clone); document.body.appendChild(wrap);
+  let shot;
+  try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&el.classList.contains("addrow")}); }
+  finally{ wrap.remove(); }
+  // 下に再現用コードを付ける
+  const bytes=encodeState(), PW=shot.width, B=PW/CODE_COLS, capH=Math.round(B*3);
+  const D=Math.ceil(bytes.length*8/CODE_COLS), codeH=(D+3)*B;
+  const cv=document.createElement("canvas"); cv.width=PW; cv.height=Math.ceil(shot.height+capH+codeH);
+  const ctx=cv.getContext("2d"); ctx.drawImage(shot,0,0);
+  ctx.fillStyle="#fff"; ctx.fillRect(0,shot.height,PW,cv.height-shot.height);
+  ctx.fillStyle="#666"; ctx.font=`${Math.round(B*1.4)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText("▼ このコードを「画像取込」で読み込むと、このTier表を編集できます", PW/2, shot.height+capH/2);
+  drawCode(ctx, PW, cv.height-codeH, bytes);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const name="igosil_tier_"+BOARD.key+".png";
+  return {blob, file:new File([blob],name,{type:"image/png"}), name};
+}
+$("#btnPng").onclick=async()=>{
+  toast("画像を作っています…");
+  const {blob,file,name}=await makePng();
+  if(isPhone() && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
+  const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
+};
+$("#btnImport").onclick=()=>$("#fileIn").click();
+$("#fileIn").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f);
+  try{ await img.decode(); }catch(err){ toast("画像を開けませんでした"); return; }
+  let res; try{ res=decodeState(readCode(img)); }catch(err){ console.warn(err); toast("この画像からTier表を読み取れませんでした（「PNGで保存」した画像をそのまま使ってください）"); return; }
+  if(!confirm(`画像の「${res.board.name}」のTier表を読み込みます。今の${res.board.name}の並びは置き換わります。よろしいですか？`)) return;
+  try{ localStorage.setItem(keyOf(res.board.key), JSON.stringify(res.data)); }catch(err){}
+  if(res.board===BOARD){ state=normalize(res.data); render(); toast("読み込みました"); } else { location.hash=res.board.key; }
+});
+$("#btnReset").onclick=()=>{
+  if(!confirm(BOARD.name+"のカードを、すべて未分類に戻します。よろしいですか？")) return;
+  store.setAll({tiers:state.tiers, pos:{}, meta:state.meta||{}});
+  toast("すべて未分類に戻しました");
+};
+
+// ---- 起動 ----
+(async function(){
+  CARDS = await (await fetch("../cards.json",{cache:"no-cache"})).json();
+  CARDS.forEach(c=>CARD[c.id]=c);
+  [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });
+  state = normalize(load(BOARD.key) || {tiers:{},pos:{}});   // 投稿祭：初めての人は全カード未分類から
+  save(); render();
+})();
+</script>
+</body>
+</html>
