@@ -383,7 +383,7 @@ async function makePng(){
   const W=1100;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:16px;color:#fff;--card:72px";
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;margin:6px 0 12px"><div style="color:#ccc;line-height:1.5;display:inline-block;text-align:left;font-size:15px">${FEST_LINES.map(l=>"・"+esc(l)).join("<br>")}</div></div>`;
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${filterLabel()?` (${esc(filterLabel())})`:""}</div><div style="text-align:center;color:#ccc;margin:6px 0 12px;font-size:15px">現環境の勝ちやすさ（定石の形＋カード効果）で評価／入手性は考えない／全カード☆3として比較</div>`;
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); clone.querySelectorAll(".pinned").forEach(e=>e.classList.remove("pinned")); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&(el.classList.contains("addrow")||el.classList.contains("pinbtn"))}); }
