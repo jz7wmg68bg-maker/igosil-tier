@@ -128,7 +128,7 @@
 <main>
   <div class="noterow"><div id="note"></div><span class="links"><a id="sogo" href="sogo.html" target="_blank" rel="noopener">総合Tier表 ↗</a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></span></div>
   <div id="board"></div>
-  <div class="pool"><h2>未分類（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
+  <div class="pool"><h2>未評価（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
   <p class="note">カードをドラッグして並び替えると、このブラウザに自動で保存されます。「PNGで保存」した画像の下部には、Tier表を再現するためのコードが入ります。その画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
 </main>
 <div id="toast"></div>
@@ -139,7 +139,7 @@
 <script>
 // ===== Tier表の種類（タブ） =====
 const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"} ];
-const BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
+let BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
 window.addEventListener("hashchange",()=>location.reload());
 
 // ===== 初めて開いたときの状態 =====
@@ -308,7 +308,7 @@ function readCode(img){
 // ---- タブ・説明文 ----
 $("#tabs").innerHTML = BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":""}">${b.name}</a>`).join("");
 document.title = "囲碁シル Tier表（"+BOARD.name+"）";
-const FEST_NOTE="入手性は考慮しない。☆3基準。事前勝率より実戦での勝ちやすさで評価。分からないカードは未分類のまま（Eに置かない）。";
+const FEST_NOTE="現環境での勝ちやすさ（定石の形＋カード効果）で評価。入手性は考えない。全カード☆3として比べる。分からないカードは未評価のまま。";
 $("#sogo").href="sogo.html#"+BOARD.key;
 
 // ---- 操作パネル ----
@@ -360,10 +360,36 @@ $("#btnPng").onclick=async()=>{
   if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
   const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
 };
-$("#btnX").onclick=()=>{
-  const t="囲碁シルの定石カードTier表（"+BOARD.name+"）を作りました！\n#囲碁シルTier投稿祭 #囲碁シル\n";
-  window.open("https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent("https://jz7wmg68bg-maker.github.io/igosil-tier/fest/"),"_blank","noopener");
-  toast("「PNGで保存」した画像を投稿に添付してください");
+// 挑戦用・防御用の両方の画像を作る（並べていない方は作らない）
+async function makeAllPngs(){
+  const cur=BOARD, curState=state, out=[];
+  for(const bd of BOARDS){
+    if(bd!==cur){ BOARD=bd; state=normalize(load(bd.key)||{tiers:{},pos:{}}); render(); }
+    if(Object.keys(state.pos).length) out.push(await makePng());
+    if(bd!==cur){ BOARD=cur; state=curState; render(); }
+  }
+  return out;
+}
+$("#btnX").onclick=async()=>{
+  const t="囲碁シルの定石カードTier表を作りました！\n#囲碁シルTier投稿祭 #囲碁シル\n";
+  const url="https://jz7wmg68bg-maker.github.io/igosil-tier/fest/";
+  const intent="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(url);
+  const w=isPhone()?null:window.open("about:blank","_blank");
+  toast("画像を作っています…");
+  const pngs=await makeAllPngs();
+  if(!pngs.length){ if(w) w.close(); toast("先にカードをTierに並べてください"); return; }
+  const files=pngs.map(p=>p.file);
+  if(isPhone()){
+    // スマホ：画像つきで共有シートを開く（Xを選ぶと挑戦用・防御用の画像が添付される）
+    if(navigator.canShare && navigator.canShare({files})){
+      try{ await navigator.share({files, text:t+url}); return; }catch(e){ if(e.name==="AbortError") return; }
+    }
+    location.href=intent; return;
+  }
+  // PC：画像を保存してからXの投稿画面を開く
+  pngs.forEach(p=>{ const a=document.createElement("a"); a.download=p.name; a.href=URL.createObjectURL(p.blob); a.click(); });
+  if(w) w.location.href=intent; else window.open(intent,"_blank");
+  toast("保存した画像"+(pngs.length>1?"（2枚）":"")+"を投稿に添付してください");
 };
 $("#btnImport").onclick=()=>$("#fileIn").click();
 $("#fileIn").addEventListener("change",async e=>{
@@ -376,9 +402,9 @@ $("#fileIn").addEventListener("change",async e=>{
   if(res.board===BOARD){ state=normalize(res.data); render(); toast("読み込みました"); } else { location.hash=res.board.key; }
 });
 $("#btnReset").onclick=()=>{
-  if(!confirm(BOARD.name+"のカードを、すべて未分類に戻します。よろしいですか？")) return;
+  if(!confirm(BOARD.name+"のカードを、すべて未評価に戻します。よろしいですか？")) return;
   store.setAll({tiers:state.tiers, pos:{}, meta:state.meta||{}});
-  toast("すべて未分類に戻しました");
+  toast("すべて未評価に戻しました");
 };
 
 // ---- 起動 ----
