@@ -149,7 +149,7 @@
 <body>
 <header>
   <div class="hrow1"><h1>囲碁シル 定石カード Tier表</h1><nav id="tabs"></nav></div>
-  <div class="hrow2"><input id="ctitle" type="text" maxlength="40" placeholder="ここにタイトルを入力" autocomplete="off"><div class="btns"><button id="btnX" title="Xに投稿する">𝕏 投稿</button><button id="btnPng">画像出力</button><button id="btnImport">画像取込</button><button id="btnReset">リセット</button></div></div>
+  <div class="hrow2"><input id="ctitle" type="text" maxlength="40" placeholder="タイトルを入力" autocomplete="off"><div class="btns"><button id="btnX" title="Xに投稿する">𝕏 投稿</button><button id="btnPng">画像出力</button><button id="btnImport">画像取込</button><button id="btnReset">リセット</button></div></div>
   <input type="file" id="fileIn" accept="image/*">
 </header>
 <div class="bar">
@@ -190,7 +190,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 // ===== Tier表の種類（タブ） =====
-const BOARDS = [ {key:"challenge", name:"挑戦用"}, {key:"defense", name:"防御用"}, {key:"custom", name:"カスタム"} ];
+const BOARDS = [ {key:"challenge", name:"挑戦"}, {key:"defense", name:"防御"}, {key:"custom", name:"カスタム"} ];
 const FEST_BOARDS = BOARDS.slice(0,2);   // 投稿祭で使う（段が固定）
 const isCustom = (b=BOARD) => b.key==="custom";
 let BOARD = BOARDS.find(b=>"#"+b.key===location.hash) || BOARDS[0];
@@ -437,8 +437,8 @@ async function makePng(){
   const fl=filterLabel();
   if(isCustom()){
     const tt=(state.meta.title||"").trim(), nt=(state.meta.note||"").trim();
-    wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル${tt?" "+esc(tt):""}${fl?` (${esc(fl)})`:""}</div>`+(nt?`<div style="text-align:center;margin:6px 0 12px"><div style="color:#ccc;line-height:1.5;display:inline-block;text-align:left;font-size:15px;white-space:pre-wrap">${esc(nt)}</div></div>`:`<div style="height:10px"></div>`);
-  } else wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル ${BOARD.name}${fl?` (${esc(fl)})`:""}</div><div style="text-align:center;color:#ccc;margin:6px 0 12px;font-size:15px">現環境の勝ちやすさ（定石の形＋カード効果）で評価／入手性は考えない／全カード☆3として比較</div>`;
+    wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カードTier${tt?"【"+esc(tt)+"】":""}${fl?` (${esc(fl)})`:""}</div>`+(nt?`<div style="text-align:center;margin:6px 0 12px"><div style="color:#ccc;line-height:1.5;display:inline-block;text-align:left;font-size:15px;white-space:pre-wrap">${esc(nt)}</div></div>`:`<div style="height:10px"></div>`);
+  } else wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カードTier【${BOARD.name}】${fl?` (${esc(fl)})`:""}</div><div style="text-align:center;color:#ccc;margin:6px 0 12px;font-size:15px">現環境の勝ちやすさ（定石の形＋カード効果）で評価／入手性は考えない／全カード☆3として比較</div>`;
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); clone.querySelectorAll(".pinned").forEach(e=>e.classList.remove("pinned")); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&(el.classList.contains("addrow")||el.classList.contains("pinbtn"))}); }
@@ -481,7 +481,7 @@ $("#btnX").onclick=async()=>{
   const intent="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(url);
   const w=isPhone()?null:window.open("about:blank","_blank");
   toast("画像を作っています…");
-  const pngs=await makeAllPngs();
+  const pngs=isCustom()?(Object.keys(state.pos).length?[await makePng()]:[]):await makeAllPngs();
   if(!pngs.length){ if(w) w.close(); toast("先にカードをTierに並べてください"); return; }
   const files=pngs.map(p=>p.file);
   if(isPhone()){
