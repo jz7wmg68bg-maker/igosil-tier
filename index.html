@@ -29,7 +29,40 @@
   .links{display:flex;gap:14px;white-space:nowrap}
   .links a{font-size:13px;color:#2a6fdb}
   .btns{display:flex;gap:6px;flex-wrap:nowrap}
-  #btnX{background:#000;color:#fff;border-color:#000}
+  #btnDone{background:#2a6fdb;color:#fff;border-color:#2a6fdb;font-weight:700}
+  #done{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:55;display:none;align-items:center;justify-content:center;padding:12px}
+  #done.on{display:flex}
+  #done .box{background:#fff;color:#222;border-radius:12px;padding:16px;width:min(420px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  #done h3{margin:0;font-size:16px}
+  #done label{font-size:13px;display:flex;flex-direction:column;gap:4px}
+  #done input{font-size:16px;padding:8px;border:1px solid #ccc;border-radius:6px}
+  #done .act{font-size:15px;font-weight:700;padding:11px;border-radius:8px;border:none;background:#2a6fdb;color:#fff}
+  #done .act:disabled{background:#aab;color:#eee}
+  #done .pv{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:6px;background:#1d1f2b;scrollbar-width:none}
+  #done .pv::-webkit-scrollbar{display:none}
+  #done .pv:empty{display:none}
+  #done .pv img{flex:0 0 100%;width:100%;max-height:46vh;object-fit:contain;scroll-snap-align:center;display:block}
+  #done.cus #dSubmit{display:none}
+  #done .sel{display:flex;gap:8px}
+  #done .sel:empty{display:none}
+  #done .sel label{flex:1;flex-direction:row;align-items:center;gap:6px;border:1px solid #ccd;border-radius:8px;padding:8px;font-size:14px;cursor:pointer}
+  #done .sel label.on{border-color:#2a6fdb;background:#eef4ff}
+  #done .sel label.off{opacity:.45;cursor:default}
+  #done .sel input{width:18px;height:18px;margin:0}
+  #done .sel small{color:#666;font-size:12px}
+  #done .pvmsg{color:#ccc;font-size:13px;text-align:center;padding:24px 8px;flex:0 0 100%}
+  #done .pvw{position:relative}
+  #done .nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.85);color:#222;font-size:24px;line-height:30px;padding:0;cursor:pointer;display:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  #done .nav.prev{left:6px} #done .nav.next{right:6px}
+  #done .pvw.multi .nav{display:block}
+  #done .nav:disabled{opacity:0;pointer-events:none}
+  #done .dots i{cursor:pointer}
+  #done .dots{display:flex;justify-content:center;gap:6px;margin-top:-6px}
+  #done .dots:empty{display:none}
+  #done .dots i{width:7px;height:7px;border-radius:50%;background:#ccd}
+  #done .dots i.on{background:#2a6fdb}
+  #done .cls{background:none;border:none;color:#666;font-size:14px;padding:4px}
+  #shot .imgs{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:75vh;align-items:center}
   #note{font-size:14px;color:#444;margin:0 2px 10px;outline:none;min-height:1.4em;border-bottom:1px dashed transparent}
   
   #note:empty:before{content:"（ここをクリックして説明を書けます）";color:#aaa}
@@ -74,7 +107,7 @@
   #toast.show{opacity:1}
   #shot{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px;gap:10px}
   #shot.on{display:flex}
-  #shot img{max-width:100%;max-height:75vh;border-radius:6px;background:#1d1f2b}
+  #shot img{max-width:100%;max-height:70vh;border-radius:6px;background:#1d1f2b}
   #shot p{color:#fff;font-size:14px;margin:0;text-align:center}
   #shot button{font-size:14px;padding:6px 16px;border-radius:6px;border:none}
   @media (max-width:640px){
@@ -149,7 +182,7 @@
 <body>
 <header>
   <div class="hrow1"><h1>囲碁シル 定石カード Tier表</h1><nav id="tabs"></nav></div>
-  <div class="hrow2"><input id="ctitle" type="text" maxlength="40" placeholder="タイトルを入力" autocomplete="off"><div class="btns"><button id="btnX" title="Xに投稿する">𝕏 投稿</button><button id="btnPng">画像出力</button><button id="btnImport">画像取込</button><button id="btnReset">リセット</button></div></div>
+  <div class="hrow2"><input id="ctitle" type="text" maxlength="40" placeholder="タイトルを入力" autocomplete="off"><div class="btns"><button id="btnDone">完成</button><button id="btnImport">画像取込</button><button id="btnReset">リセット</button></div></div>
   <input type="file" id="fileIn" accept="image/*">
 </header>
 <div class="bar">
@@ -181,10 +214,20 @@
   <div class="noterow"><div id="note"></div><span class="links"><a id="sogo" href="sogo.html" target="_blank" rel="noopener">総合Tier表 ↗</a><a id="article" href="https://note.com/dionaea18/n/n3678e3732e4e" target="_blank" rel="noopener">使い方・定石カード効果まとめ ↗</a></span></div>
   <div id="board"></div>
   <div class="pool"><h2>未評価（ここからTierへドラッグ）</h2><div class="cards" id="pool" data-tier="pool"></div></div>
-  <p class="note">Tier表はこのブラウザに自動で保存されます。「画像出力」で現在の表示状態のTier表をPNG保存します。画像下部には、Tier表を再現するためのコードが入ります。画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
+  <p class="note">Tier表はこのブラウザに自動で保存されます。「完成」→「画像を保存・共有」で、今表示しているTier表を画像にできます。画像下部には、Tier表を再現するためのコードが入ります。画像を「画像取込」で読み込むと、同じ並びのTier表を自分用に編集できます。</p>
 </main>
 <div id="toast"></div>
-<div id="shot"><img alt="Tier表の画像"><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
+<div id="done"><div class="box">
+  <h3>Tier表完成！</h3>
+  <label class="nm">名前<input id="dname" type="text" maxlength="30" placeholder="Discord名やXのIDなど" autocomplete="nickname"></label>
+  <div class="sel" id="dSel"></div>
+  <div class="pvw"><div class="pv" id="dPv"></div><button class="nav prev" id="dPrev" aria-label="前の画像">‹</button><button class="nav next" id="dNext" aria-label="次の画像">›</button></div>
+  <div class="dots" id="dDots"></div>
+  <button class="act" id="dShare" disabled>画像を準備中…</button>
+  <button class="act" id="dSubmit" disabled>総合Tier表に提出（準備中）</button>
+  <button class="cls" id="dClose">閉じる</button>
+</div></div>
+<div id="shot"><div class="imgs"></div><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -440,6 +483,7 @@ async function makePng(){
     const tt=(state.meta.title||"").trim(), nt=(state.meta.note||"").trim();
     wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カードTier${tt?"【"+esc(tt)+"】":""}${fl?` (${esc(fl)})`:""}</div>`+(nt?`<div style="text-align:center;margin:6px 0 12px"><div style="color:#ccc;line-height:1.5;display:inline-block;text-align:left;font-size:15px;white-space:pre-wrap">${esc(nt)}</div></div>`:`<div style="height:10px"></div>`);
   } else wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カードTier【${BOARD.name}】${fl?` (${esc(fl)})`:""}</div><div style="text-align:center;color:#ccc;margin:6px 0 12px;font-size:15px">現環境の勝ちやすさ（定石の形＋カード効果）で評価／入手性や☆の数はなるべく気にしない</div>`;
+  { const nm=(($("#dname")||{}).value||"").trim(); if(nm){ const d=document.createElement("div"); d.style.cssText="text-align:center;color:#ddd;font-size:16px;margin-top:4px"; d.textContent="作成："+nm; wrap.firstElementChild.after(d); } }
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); clone.querySelectorAll(".pinned").forEach(e=>e.classList.remove("pinned")); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:2,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&(el.classList.contains("addrow")||el.classList.contains("pinbtn"))}); }
@@ -457,15 +501,6 @@ async function makePng(){
   const name="igosil_tier_"+BOARD.key+".png";
   return {blob, file:new File([blob],name,{type:"image/png"}), name};
 }
-$("#btnPng").onclick=async()=>{
-  toast("画像を作っています…");
-  const {blob,file,name}=await makePng();
-  if(isPhone() && navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==="AbortError") return; }
-  }
-  if(isPhone()){ const sh=$("#shot"); sh.querySelector("img").src=URL.createObjectURL(blob); sh.classList.add("on"); return; }
-  const a=document.createElement("a"); a.download=name; a.href=URL.createObjectURL(blob); a.click();
-};
 // 挑戦用・防御用の両方の画像を作る（並べていない方は作らない）
 async function makeAllPngs(){
   const cur=BOARD, curState=state, out=[];
@@ -476,33 +511,77 @@ async function makeAllPngs(){
   }
   return out;
 }
-$("#btnX").onclick=async()=>{
-  const t="囲碁シルの定石カードTier表を作りました！\n#囲碁シル #囲碁シルTier表\n";
-  const url="https://jz7wmg68bg-maker.github.io/igosil-tier/";
-  const intent="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(url);
-  const w=isPhone()?null:window.open("about:blank","_blank");
-  toast("画像を作っています…");
-  const pngs=isCustom()?(Object.keys(state.pos).length?[await makePng()]:[]):await makeAllPngs();
-  if(!pngs.length){ if(w) w.close(); toast("先にカードをTierに並べてください"); return; }
-  const files=pngs.map(p=>p.file);
-  if(isPhone()){
-    // スマホ：画像つきで共有シートを開く（Xを選ぶと挑戦用・防御用の画像が添付される）
-    if(navigator.canShare && navigator.canShare({files})){
-      try{ await navigator.share({files, text:t+url}); return; }catch(e){ if(e.name==="AbortError") return; }
-    }
-    location.href=intent; return;
+// ---- 完成パネル：画像を保存・共有（総合Tier表への提出は準備中） ----
+const SHARE_TEXT="囲碁シルの定石カードTier表を作りました！\n#囲碁シル #囲碁シルTier表\nhttps://jz7wmg68bg-maker.github.io/igosil-tier/";
+let readyPngs=null;
+try{ $("#dname").value=localStorage.getItem("igosil-name")||""; }catch(e){}
+let nmTimer=0;
+$("#dname").addEventListener("input",e=>{ try{ localStorage.setItem("igosil-name",e.target.value.trim()); }catch(err){}
+  clearTimeout(nmTimer); nmTimer=setTimeout(()=>{ if($("#done").classList.contains("on")){ pngCache={}; refreshPreview(); } },700); });
+function countOf(bd){ const st = bd===BOARD ? state : norm(load(bd.key)||{tiers:{},pos:{}},bd); return Object.keys(st.pos||{}).length; }
+async function pngFor(bd){
+  if(bd===BOARD) return Object.keys(state.pos).length ? await makePng() : null;
+  const cur=BOARD, curState=state; BOARD=bd; state=norm(load(bd.key)||{tiers:{},pos:{}},bd); render();
+  let r=null; try{ if(Object.keys(state.pos).length) r=await makePng(); } finally { BOARD=cur; state=curState; render(); }
+  return r;
+}
+let pngCache={}, selKeys=[], panelGen=0;
+async function refreshPreview(){
+  const gen=++panelGen, btn=$("#dShare");
+  btn.disabled=true; btn.textContent="画像を準備中…"; readyPngs=null;
+  $("#dPv").innerHTML=""; $("#dDots").innerHTML=""; $(".pvw").classList.remove("multi");
+  if(!selKeys.length){ $("#dPv").innerHTML='<div class="pvmsg">保存・共有する表を選んでください</div>'; btn.textContent="画像を保存・共有"; return; }
+  const pngs=[];
+  for(const k of selKeys){ if(!(k in pngCache)) pngCache[k]=await pngFor(BOARDS.find(b=>b.key===k)); if(gen!==panelGen) return; if(pngCache[k]) pngs.push(pngCache[k]); }
+  if(!$("#done").classList.contains("on")) return;
+  if(!pngs.length){ $("#dPv").innerHTML='<div class="pvmsg">先にカードをTierに並べてください</div>'; btn.textContent="画像を保存・共有"; return; }
+  pngs.forEach(p=>{ const im=document.createElement("img"); im.alt="Tier表の画像"; im.src=URL.createObjectURL(p.blob); $("#dPv").appendChild(im); });
+  if(pngs.length>1){ $("#dDots").innerHTML=pngs.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join(""); $(".pvw").classList.add("multi"); }
+  $("#dPv").scrollLeft=0; pvSync();
+  readyPngs=pngs; btn.disabled=false; btn.textContent="画像を保存・共有"+(pngs.length>1?"（"+pngs.length+"枚）":"");
+}
+$("#btnDone").onclick=()=>{
+  pngCache={}; $("#done").classList.add("on"); $("#done").classList.toggle("cus",isCustom());
+  if(isCustom()){ $("#dSel").innerHTML=""; selKeys=[BOARD.key]; }
+  else{
+    $("#dSel").innerHTML=FEST_BOARDS.map(bd=>{ const n=countOf(bd), on=bd===BOARD&&n>0;
+      return `<label class="${n?(on?"on":""):"off"}"><input type="checkbox" value="${bd.key}" ${on?"checked":""} ${n?"":"disabled"}>${bd.name}<small>${n}枚</small></label>`; }).join("");
+    selKeys=[...$("#dSel").querySelectorAll("input:checked")].map(i=>i.value);
   }
-  // PC：画像を保存してからXの投稿画面を開く
+  refreshPreview();
+};
+$("#dSel").addEventListener("change",e=>{ e.target.closest("label").classList.toggle("on",e.target.checked);
+  selKeys=FEST_BOARDS.map(b=>b.key).filter(k=>$("#dSel").querySelector(`input[value="${k}"]`).checked); refreshPreview(); });
+function pvIdx(){ const el=$("#dPv"); return el.clientWidth?Math.round(el.scrollLeft/el.clientWidth):0; }
+function pvGo(i){ const el=$("#dPv"); el.scrollTo({left:i*el.clientWidth,behavior:"smooth"}); }
+function pvSync(){ const i=pvIdx(), n=$("#dPv").children.length; $("#dDots").querySelectorAll("i").forEach((d,k)=>d.classList.toggle("on",k===i)); $("#dPrev").disabled=i<=0; $("#dNext").disabled=i>=n-1; }
+$("#dPv").addEventListener("scroll",pvSync);
+$("#dPrev").onclick=()=>pvGo(pvIdx()-1); $("#dNext").onclick=()=>pvGo(pvIdx()+1);
+$("#dDots").addEventListener("click",e=>{ const d=[...$("#dDots").children].indexOf(e.target); if(d>=0) pvGo(d); });
+$("#dClose").onclick=()=>$("#done").classList.remove("on");
+$("#done").addEventListener("click",e=>{ if(e.target.id==="done") $("#done").classList.remove("on"); });
+$("#dShare").onclick=async()=>{
+  const pngs=readyPngs; if(!pngs) return;
+  const files=pngs.map(p=>p.file);
+  if(navigator.canShare && navigator.canShare({files})){
+    try{ await navigator.share({files, text:SHARE_TEXT}); return; }catch(e){ if(e.name==="AbortError") return; }
+  }
+  $("#done").classList.remove("on");
+  if(isPhone()){ // 共有できない機種：画像を表示して長押しで保存
+    const box=$("#shot .imgs"); box.innerHTML=""; pngs.forEach(p=>{ const im=document.createElement("img"); im.alt="Tier表の画像"; im.src=URL.createObjectURL(p.blob); box.appendChild(im); });
+    $("#shot").classList.add("on"); return;
+  }
+  // PC：画像を保存して投稿文をコピー
   pngs.forEach(p=>{ const a=document.createElement("a"); a.download=p.name; a.href=URL.createObjectURL(p.blob); a.click(); });
-  if(w) w.location.href=intent; else window.open(intent,"_blank");
-  toast("保存した画像"+(pngs.length>1?"（2枚）":"")+"を投稿に添付してください");
+  let ok=false; try{ await navigator.clipboard.writeText(SHARE_TEXT); ok=true; }catch(e){}
+  toast("画像"+(pngs.length>1?"（"+pngs.length+"枚）":"")+"を保存しました"+(ok?"。投稿文もコピーしたので、好きな場所に貼ってください":""));
 };
 $("#btnImport").onclick=()=>$("#fileIn").click();
 $("#fileIn").addEventListener("change",async e=>{
   const f=e.target.files[0]; e.target.value=""; if(!f) return;
   const img=new Image(); img.src=URL.createObjectURL(f);
   try{ await img.decode(); }catch(err){ toast("画像を開けませんでした"); return; }
-  let res; try{ res=decodeState(readCode(img)); }catch(err){ console.warn(err); toast("この画像からTier表を読み取れませんでした（「画像出力」した画像をそのまま使ってください）"); return; }
+  let res; try{ res=decodeState(readCode(img)); }catch(err){ console.warn(err); toast("この画像からTier表を読み取れませんでした（このサイトで作った画像をそのまま使ってください）"); return; }
   if(!confirm(`画像の「${res.board.name}」のTier表を読み込みます。今の${res.board.name}の並びは置き換わります。よろしいですか？`)) return;
   try{ localStorage.setItem(keyOf(res.board.key), JSON.stringify(res.data)); }catch(err){}
   if(res.board===BOARD){ state=norm(res.data); render(); toast("読み込みました"); } else { location.hash=res.board.key; }
