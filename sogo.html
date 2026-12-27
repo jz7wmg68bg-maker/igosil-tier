@@ -259,7 +259,7 @@ function cardEl(c,r){
   let m="";
   if(r.n<=2) m+='<span class="mk">'+TRI+'</span>';
   if(r.n>=2&&r.sd>=1.0) m+='<span class="mk">'+UD+'</span>';
-  d.innerHTML=`<div class="ov"><div class="ovr"><span class="mks">${m}</span><span class="st3">★3</span></div><div class="cap"><span class="nm">${esc(c.name)}</span><span class="dt">${r.avg.toFixed(1)}点・${r.n}人</span></div></div>`;
+  d.innerHTML=`<div class="ov"><div class="ovr"><span class="mks">${m}</span></div><div class="cap"><span class="nm">${esc(c.name)}</span><span class="dt">${r.avg.toFixed(1)}点・${r.n}人</span></div></div>`;
   return d;
 }
 function applyFilter(){ document.querySelectorAll(".card").forEach(el=>el.classList.toggle("dim",!isHit(CARD[el.dataset.id]))); }
