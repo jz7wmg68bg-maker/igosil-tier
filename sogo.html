@@ -198,7 +198,7 @@
 </div>
 <main>
   <ul class="lead">
-    <li>投稿Tier表を集計した平均（S：5点〜E：0点）</li>
+    <li>提出された<span id="vcount">5</span>人のTier表の平均（S：5点〜E：0点）</li>
     <li><span class="mk"><svg viewBox="0 0 12 12"><path d="M6 1.6L10.9 10.4H1.1Z" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>＝評価した人が少ないカード</li>
     <li><span class="mk"><svg viewBox="0 0 12 12"><path d="M6 1.2V10.8M2.6 4.4L6 1.2L9.4 4.4M2.6 7.6L6 10.8L9.4 7.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>＝人によって評価が分かれているカード</li>
   </ul>
@@ -267,16 +267,31 @@ $("#tabs").innerHTML=BOARDS.map(b=>`<a href="#${b.key}" class="${b===BOARD?"on":
 window.addEventListener("hashchange",()=>location.reload());
 document.title="囲碁シル 定石カード 総合Tier表（"+BOARD.name+"）";
 $("#mine").href="index.html#"+BOARD.key;
-const D=DATA[BOARD.key];
-const groups=TIERS.map(()=>[]);
-D.rows.forEach(r=>{ if(CARD[r.id]) groups[tierIdx(r.avg)].push(r); });
-groups.forEach(g=>g.sort((a,b)=>b.avg-a.avg||b.n-a.n));
-groups.forEach((g,i)=>{
-  const row=document.createElement("div"); row.className="row";
-  row.innerHTML=`<div class="label" style="background:${autoColor(i,TIERS.length)}"><div class="name">${TIERS[i]}</div></div><div class="cards"></div>`;
-  const box=row.querySelector(".cards"); g.forEach(r=>box.appendChild(cardEl(CARD[r.id],r)));
-  $("#board").appendChild(row);
-});
+const API="https://script.google.com/macros/s/AKfycbwoaz4f6g1QugkqiZg0o7B2jI7A1lUK6LvXJ7gwh-Q4pO_48Mb9zq-xIU4bde_x5f8z-w/exec";
+let D=DATA[BOARD.key], groups=[];
+function buildBoard(){
+  groups=TIERS.map(()=>[]);
+  D.rows.forEach(r=>{ if(CARD[r.id]) groups[tierIdx(r.avg)].push(r); });
+  groups.forEach(g=>g.sort((a,b)=>b.avg-a.avg||b.n-a.n));
+  $("#board").innerHTML="";
+  groups.forEach((g,i)=>{
+    const row=document.createElement("div"); row.className="row";
+    row.innerHTML=`<div class="label" style="background:${autoColor(i,TIERS.length)}"><div class="name">${TIERS[i]}</div></div><div class="cards"></div>`;
+    const box=row.querySelector(".cards"); g.forEach(r=>box.appendChild(cardEl(CARD[r.id],r)));
+    $("#board").appendChild(row);
+  });
+  $("#vcount").textContent=D.voters;
+}
+// 提出データ（Googleスプレッドシート）から最新の集計を作る。読めないときは埋め込みのデータを使う
+function aggregate(votes,key){
+  const per={}; let voters=0;
+  votes.forEach(v=>{ if(v.b!==key) return; voters++; for(const id in v.c){ (per[id]=per[id]||[]).push(v.c[id]); } });
+  const rows=CARDS.filter(c=>per[c.id]).map(c=>{ const a=per[c.id], n=a.length, m=a.reduce((x,y)=>x+y,0)/n;
+    const sd=n>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/n):0; return {id:c.id,avg:m,n,sd}; });
+  return {voters,rows};
+}
+buildBoard();
+fetch(API,{cache:"no-store"}).then(r=>r.json()).then(j=>{ if(!j.ok) return; D=aggregate(j.votes,BOARD.key); buildBoard(); applyFilter(); }).catch(()=>{});
 // ---- 絞り込み・表示 ----
 function fitSelect(sel){ const cv=fitSelect.cv||(fitSelect.cv=document.createElement("canvas")); const ctx=cv.getContext("2d"); ctx.font=getComputedStyle(sel).font; sel.style.width=Math.ceil(ctx.measureText(sel.options[sel.selectedIndex].text).width+24)+"px"; }
 [...new Set(CARDS.map(c=>c.kind))].forEach(k=>{ const o=document.createElement("option"); o.value=o.textContent=k; $("#kind").appendChild(o); });

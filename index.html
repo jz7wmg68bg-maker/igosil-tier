@@ -43,6 +43,16 @@
   #done .pv:empty{display:none}
   #done .pv img{flex:0 0 100%;width:100%;max-height:46vh;object-fit:contain;scroll-snap-align:center;display:block}
   #done.cus #dSubmit{display:none}
+  #done .cf{display:none;border:1px solid #2a6fdb;background:#eef4ff;border-radius:8px;padding:10px;font-size:13px}
+  #done .cf.on{display:block}
+  #done .cf p{margin:0 0 8px}
+  #done .cfb{display:flex;gap:8px}
+  #done .cfb button{flex:1;padding:9px;border-radius:6px;font-size:14px;font-weight:700;border:1px solid #2a6fdb;background:#fff;color:#2a6fdb}
+  #done .cfb #dCfYes{background:#2a6fdb;color:#fff}
+  #done .sres{margin:-4px 0 0;font-size:13px;text-align:center;color:#1a7f37}
+  #done .sres:empty{display:none}
+  #done .sres.err{color:#c62828}
+  #done .sres a{color:#2a6fdb}
   #done .sel{display:flex;gap:8px}
   #done .sel:empty{display:none}
   #done .sel label{flex:1;flex-direction:row;align-items:center;gap:6px;border:1px solid #ccd;border-radius:8px;padding:8px;font-size:14px;cursor:pointer}
@@ -224,7 +234,9 @@
   <div class="pvw"><div class="pv" id="dPv"></div><button class="nav prev" id="dPrev" aria-label="前の画像">‹</button><button class="nav next" id="dNext" aria-label="次の画像">›</button></div>
   <div class="dots" id="dDots"></div>
   <button class="act" id="dShare" disabled>画像を準備中…</button>
-  <button class="act" id="dSubmit" disabled>総合Tier表に提出（準備中）</button>
+  <button class="act" id="dSubmit" disabled>総合Tier表に提出</button>
+  <div class="cf" id="dConfirm"><p id="dCfText"></p><div class="cfb"><button id="dCfNo">やめる</button><button id="dCfYes">提出する</button></div></div>
+  <p class="sres" id="dRes"></p>
   <button class="cls" id="dClose">閉じる</button>
 </div></div>
 <div id="shot"><div class="imgs"></div><p>画像を長押しして「写真に保存」（または「画像を保存」）を選んでください</p><button id="shotClose">閉じる</button></div>
@@ -527,6 +539,7 @@ async function pngFor(bd){
 }
 let pngCache={}, selKeys=[], panelGen=0;
 async function refreshPreview(){
+  submitSync();
   const gen=++panelGen, btn=$("#dShare");
   btn.disabled=true; btn.textContent="画像を準備中…"; readyPngs=null;
   $("#dPv").innerHTML=""; $("#dDots").innerHTML=""; $(".pvw").classList.remove("multi");
@@ -541,7 +554,7 @@ async function refreshPreview(){
   readyPngs=pngs; btn.disabled=false; btn.textContent="画像を保存・共有"+(pngs.length>1?"（"+pngs.length+"枚）":"");
 }
 $("#btnDone").onclick=()=>{
-  pngCache={}; $("#done").classList.add("on"); $("#done").classList.toggle("cus",isCustom());
+  pngCache={}; $("#dRes").textContent=""; $("#done").classList.add("on"); $("#done").classList.toggle("cus",isCustom());
   if(isCustom()){ $("#dSel").innerHTML=""; selKeys=[BOARD.key]; }
   else{
     $("#dSel").innerHTML=FEST_BOARDS.map(bd=>{ const n=countOf(bd), on=bd===BOARD&&n>0;
@@ -558,6 +571,38 @@ function pvSync(){ const i=pvIdx(), n=$("#dPv").children.length; $("#dDots").que
 $("#dPv").addEventListener("scroll",pvSync);
 $("#dPrev").onclick=()=>pvGo(pvIdx()-1); $("#dNext").onclick=()=>pvGo(pvIdx()+1);
 $("#dDots").addEventListener("click",e=>{ const d=[...$("#dDots").children].indexOf(e.target); if(d>=0) pvGo(d); });
+// ---- 総合Tier表に提出（Googleスプレッドシートへ送る。同じブラウザ・同じ表なら上書き） ----
+const API="https://script.google.com/macros/s/AKfycbwoaz4f6g1QugkqiZg0o7B2jI7A1lUK6LvXJ7gwh-Q4pO_48Mb9zq-xIU4bde_x5f8z-w/exec";
+function clientId(){ let id=""; try{ id=localStorage.getItem("igosil-cid")||""; }catch(e){}
+  if(!/^[A-Za-z0-9-]{8,40}$/.test(id)){ id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)); try{ localStorage.setItem("igosil-cid",id); }catch(e){} }
+  return id; }
+function scoresOf(bd){ const st = bd===BOARD ? state : norm(load(bd.key)||{tiers:{},pos:{}},bd), out={};
+  for(const [cid,p] of Object.entries(st.pos||{})){ const k=Number(String(p.t).replace("t","")); if(k>=1&&k<=6) out[cid]=6-k; } return out; }
+function submitTargets(){ return isCustom()?[]:FEST_BOARDS.filter(b=>selKeys.includes(b.key)&&countOf(b)>0); }
+function submitSync(){
+  const b=$("#dSubmit"), t=submitTargets(); $("#dConfirm").classList.remove("on");
+  let done=false; try{ done=t.length&&t.every(x=>localStorage.getItem("igosil-submitted-"+x.key)); }catch(e){}
+  b.disabled=!t.length; b.textContent=(done?"総合Tier表に再提出":"総合Tier表に提出")+(t.length?"（"+t.map(x=>x.name).join("・")+"）":"");
+}
+$("#dSubmit").onclick=()=>{
+  const t=submitTargets(); if(!t.length) return;
+  $("#dCfText").textContent=t.map(x=>x.name+" "+countOf(x)+"枚").join("・")+"を総合Tier表に提出します。出し直すと前の提出は上書きされます。";
+  $("#dRes").textContent=""; $("#dConfirm").classList.add("on");
+};
+$("#dCfNo").onclick=()=>$("#dConfirm").classList.remove("on");
+$("#dCfYes").onclick=async()=>{
+  const t=submitTargets(), btn=$("#dSubmit"), res=$("#dRes"); $("#dConfirm").classList.remove("on");
+  btn.disabled=true; btn.textContent="提出中…"; res.className="sres"; res.textContent="";
+  const name=($("#dname").value||"").trim(), cid=clientId();
+  try{
+    for(const bd of t){
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cid,name,board:bd.key,cards:scoresOf(bd)})});
+      const j=await r.json(); if(!j.ok) throw new Error(j.err||"ng");
+      try{ localStorage.setItem("igosil-submitted-"+bd.key,new Date().toISOString()); }catch(e){}
+    }
+    submitSync(); res.innerHTML='提出しました！ <a href="sogo.html#'+t[0].key+'" target="_blank">総合Tier表を見る ↗</a>';
+  }catch(e){ submitSync(); res.className="sres err"; res.textContent="提出できませんでした。通信状態を確かめて、もう一度押してください"; }
+};
 $("#dClose").onclick=()=>$("#done").classList.remove("on");
 $("#done").addEventListener("click",e=>{ if(e.target.id==="done") $("#done").classList.remove("on"); });
 $("#dShare").onclick=async()=>{
