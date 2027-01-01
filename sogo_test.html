@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@700&display=swap">
 <meta name="robots" content="noindex">
 <title>囲碁シル 定石カード 総合Tier表</title>
 <meta property="og:type" content="website">
@@ -56,6 +58,7 @@
   .card{width:var(--card);height:var(--card);position:relative;cursor:grab;border-radius:4px;overflow:hidden;background-color:#ddd;background-image:url(sprite.webp?v=2);background-size:calc(var(--card) * 12) auto;background-repeat:no-repeat;touch-action:none}
   .card img{width:100%;height:100%;display:block;pointer-events:none;user-select:none}
   .card .cap{display:none;position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);color:#fff;font-size:9px;line-height:1.2;padding:1px 2px;text-align:center}
+  .card .cap{font-family:"IBM Plex Sans JP","Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;font-weight:700}
   body.showname .card .cap{display:block}
   .card.dim{display:none}
   .sortable-ghost{opacity:.35}
@@ -356,7 +359,7 @@ function encodeState(){
   const c=crc16(out); out.push(c>>8,c&255); return out;
 }
 async function makePng(){
-  const W=1066;
+  let W=1066;
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:8px;color:#fff;--card:80px";
   const fl=filterLabel();
@@ -365,8 +368,12 @@ async function makePng(){
   if(document.body.classList.contains("showname")) wrap.classList.add("nmtop");
   { const Z=80/104, NB=wrap.classList.contains("nmtop")?20:0; wrap.querySelectorAll(".card[data-s]").forEach(el=>{ const s=+el.dataset.s, col=s%SPRITE_COLS, row=Math.floor(s/SPRITE_COLS); el.style.backgroundSize=(1536*Z)+"px auto"; el.style.backgroundPosition=(-(col*128+12)*Z)+"px "+(-(row*128+22)*Z+NB)+"px"; }); }
   let shot;
-  const _bits=encodeState().length*8, _Dr=Math.ceil(_bits/CODE_COLS), _h=wrap.offsetHeight+(_Dr+6)*W/CODE_COLS;
-  const SC=Math.min(128/80, 2044/_h, 2044/W);
+  try{ const t=[...wrap.querySelectorAll(".cap")].map(e=>e.textContent).join("")||"あ"; await Promise.race([document.fonts.load('700 10px "IBM Plex Sans JP"',t),new Promise(r=>setTimeout(r,3000))]); }catch(e){}
+  const _bits=encodeState().length*8, _Dr=Math.ceil(_bits/CODE_COLS);
+  let best=null;
+  for(let n=4;n<=16;n++){ const w=82*n+82; wrap.style.width=w+"px"; const h=wrap.offsetHeight+(_Dr+6)*w/CODE_COLS; const sc=Math.min(128/80,2044/h,2044/w); if(w*sc<1000) continue; if(!best||sc>best.sc+1e-6) best={w,sc}; }
+  if(!best){ wrap.style.width="1066px"; best={w:1066,sc:Math.min(128/80,2044/(wrap.offsetHeight+(_Dr+6)*1066/CODE_COLS),2044/1066)}; }
+  W=best.w; wrap.style.width=W+"px"; const SC=best.sc;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:SC,windowWidth:W+80,width:W}); }
   finally{ wrap.remove(); }
   const bytes=encodeState(), PW=shot.width, B=PW/CODE_COLS, capH=Math.round(B*3);
