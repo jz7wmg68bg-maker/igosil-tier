@@ -117,7 +117,12 @@
   .export .label .name{font-size:20px !important}
   .export .card .cap{font-size:7.6px !important;white-space:nowrap !important;padding:1px 0 !important;letter-spacing:-.02em}
   .export .mks{display:none !important}
-  .export .card{width:80px !important;height:80px !important;background-size:960px auto !important}
+  .export .card{width:80px !important;height:80px !important;}
+  .export .card{background-repeat:no-repeat !important}
+  .export.nmtop .card{height:100px !important}
+  .export.nmtop .cards,.export.nmtop .row{min-height:104px !important}
+  .export.nmtop .card .ov{top:0 !important;justify-content:flex-end}
+  .export.nmtop .card .ov .cap{position:absolute !important;top:0;left:0;right:0;height:20px;padding:0 !important;background:#fff !important;color:#111 !important;font-weight:700;display:flex !important;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
   #fileIn{display:none}
   header{flex-wrap:wrap}
@@ -272,7 +277,7 @@ function filterLabel(){
 const BRK={"005":4,"007":3,"013":7,"014":4,"017":5,"019":6,"025a":10,"027":6,"028":5,"031":6,"038":3,"039":3,"041":4,"044":5,"045":5,"046":5,"047":5,"048":5,"053":6,"054":6,"057":7,"058":6,"068":7,"075":8,"077":5,"092":7,"094":10,"095":2,"096":4,"101":2,"103":8,"104":8,"105":7,"113":5,"115":7,"123":7,"124":7,"125":10,"128":2};
 function capName(c){const k=BRK[c.id]; if(!k) return esc(c.name); return esc(c.name.slice(0,k).trimEnd())+"<br>"+esc(c.name.slice(k).trimStart());}
 function cardEl(c,r){
-  const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id;
+  const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.dataset.s=c.s;
   d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
   d.title=`${c.name}（平均${r.avg.toFixed(1)}点・${r.n}人）`;
   let m="";
@@ -357,6 +362,8 @@ async function makePng(){
   const fl=filterLabel();
   wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カード総合Tier【${BOARD.name}】${fl?` (${esc(fl)})`:""}</div><div style="text-align:center;color:#ccc;margin:2px 0 6px;font-size:15px">${D.voters}人のTier表の平均（S＝5点〜E＝0点）</div>`;
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); wrap.appendChild(clone); document.body.appendChild(wrap);
+  if(document.body.classList.contains("showname")) wrap.classList.add("nmtop");
+  { const Z=80/104, NB=wrap.classList.contains("nmtop")?20:0; wrap.querySelectorAll(".card[data-s]").forEach(el=>{ const s=+el.dataset.s, col=s%SPRITE_COLS, row=Math.floor(s/SPRITE_COLS); el.style.backgroundSize=(1536*Z)+"px auto"; el.style.backgroundPosition=(-(col*128+12)*Z)+"px "+(-(row*128+22)*Z+NB)+"px"; }); }
   let shot;
   const _bits=encodeState().length*8, _Dr=Math.ceil(_bits/CODE_COLS), _h=wrap.offsetHeight+(_Dr+6)*W/CODE_COLS;
   const SC=Math.min(128/80, 2044/_h, 2044/W);
