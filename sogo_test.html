@@ -115,6 +115,8 @@
 .export .cards{gap:2px !important;padding:2px !important;min-height:84px !important}
 .export .row{border-bottom-width:1px !important;min-height:84px !important}
   .export .label .name{font-size:20px !important}
+  .export .card .cap{font-size:7.6px !important;white-space:nowrap !important;padding:1px 0 !important;letter-spacing:-.02em}
+  .export .mks{display:none !important}
   .export .card{width:80px !important;height:80px !important;background-size:960px auto !important}
   .note{font-size:12px;color:var(--sub);margin:10px 2px;line-height:1.6}
   #fileIn{display:none}
@@ -205,7 +207,7 @@
   <div class="row2">
   <div class="grp">定石 <select id="kind"><option value="">全部</option></select></div>
   <div class="grp qg"><input id="q" type="search" placeholder="定石名で検索"></div>
-  <div class="grp"><label><input id="showname" type="checkbox">名前を表示</label></div>
+  <div class="grp"><label><input id="showname" type="checkbox" checked>名前を表示</label></div>
   <div class="grp"><label><input id="detail" type="checkbox">詳細表示</label></div>
   <div class="grp">サイズ <select id="size"><option value="56">小</option><option value="72" selected>中</option><option value="96">大</option></select></div>
   </div>
@@ -267,6 +269,8 @@ function filterLabel(){
   if(filter.q.trim()) parts.push("「"+filter.q.trim()+"」");
   return parts.join("・");
 }
+const BRK={"005":4,"007":3,"013":7,"014":4,"017":5,"019":6,"025a":10,"027":6,"028":5,"031":6,"038":3,"039":3,"041":4,"044":5,"045":5,"046":5,"047":5,"048":5,"053":6,"054":6,"057":7,"058":6,"068":7,"075":8,"077":5,"092":7,"094":10,"095":2,"096":4,"101":2,"103":8,"104":8,"105":7,"113":5,"115":7,"123":7,"124":7,"125":10,"128":2};
+function capName(c){const k=BRK[c.id]; if(!k) return esc(c.name); return esc(c.name.slice(0,k).trimEnd())+"<br>"+esc(c.name.slice(k).trimStart());}
 function cardEl(c,r){
   const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id;
   d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
@@ -274,7 +278,7 @@ function cardEl(c,r){
   let m="";
   if(r.n<=2) m+='<span class="mk">'+TRI+'</span>';
   if(r.n>=2&&r.sd>=1.0) m+='<span class="mk">'+UD+'</span>';
-  d.innerHTML=`<div class="ov"><div class="ovr"><span class="mks">${m}</span></div><div class="cap"><span class="nm">${esc(c.name)}</span><span class="dt">${r.avg.toFixed(1)}点・${r.n}人</span></div></div>`;
+  d.innerHTML=`<div class="ov"><div class="ovr"><span class="mks">${m}</span></div><div class="cap"><span class="nm">${capName(c)}</span><span class="dt">${r.avg.toFixed(1)}点・${r.n}人</span></div></div>`;
   return d;
 }
 function applyFilter(){ document.querySelectorAll(".card").forEach(el=>el.classList.toggle("dim",!isHit(CARD[el.dataset.id]))); }
@@ -325,6 +329,7 @@ document.querySelectorAll(".chip").forEach(ch=>ch.addEventListener("click",()=>{
 $("#kind").addEventListener("change",e=>{filter.kind=e.target.value; fitSelect(e.target); applyFilter();});
 $("#q").addEventListener("input",e=>{filter.q=e.target.value; applyFilter();});
 $("#showname").addEventListener("change",e=>document.body.classList.toggle("showname",e.target.checked));
+document.body.classList.toggle("showname",$("#showname").checked);
 $("#detail").addEventListener("change",e=>document.body.classList.toggle("detail",e.target.checked));
 const isPhone=()=>matchMedia("(max-width:640px)").matches;
 const PER={"56":7,"72":6,"96":5};
