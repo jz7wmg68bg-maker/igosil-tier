@@ -527,7 +527,8 @@ async function makePng(){
   try{ const t=[...wrap.querySelectorAll(".cap")].map(e=>e.textContent).join("")||"あ"; await Promise.race([document.fonts.load('700 10px "IBM Plex Sans JP"',t),new Promise(r=>setTimeout(r,3000))]); }catch(e){}
   const _bits=encodeState().length*8, _Dr=Math.ceil(_bits/CODE_COLS);
   let best=null;
-  for(let n=4;n<=16;n++){ const w=82*n+82; wrap.style.width=w+"px"; const h=wrap.offsetHeight+(_Dr+6)*w/CODE_COLS; const sc=Math.min(128/80,2044/h,2044/w); if(w*sc<1000) continue; if(!best||sc>best.sc+1e-6) best={w,sc}; }
+  const cand=[]; for(let n=4;n<=16;n++){ const w=82*n+82; wrap.style.width=w+"px"; const h=wrap.offsetHeight+(_Dr+6)*w/CODE_COLS; const sc=Math.min(128/80,2044/h,2044/w); if(w*sc>=1000) cand.push({w,sc}); }
+  if(cand.length){ const mx=Math.max(...cand.map(c=>c.sc)); best=cand.find(c=>c.sc>=mx*0.98); }
   if(!best){ wrap.style.width="1066px"; best={w:1066,sc:Math.min(128/80,2044/(wrap.offsetHeight+(_Dr+6)*1066/CODE_COLS),2044/1066)}; }
   W=best.w; wrap.style.width=W+"px"; const SC=best.sc;
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:SC,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&(el.classList.contains("addrow")||el.classList.contains("pinbtn"))}); }
