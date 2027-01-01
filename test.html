@@ -496,7 +496,7 @@ async function makePng(){
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); clone.querySelectorAll(".pinned").forEach(e=>e.classList.remove("pinned")); wrap.appendChild(clone); document.body.appendChild(wrap);
   let shot;
   const _bits=encodeState().length*8, _Dr=Math.ceil(_bits/CODE_COLS), _h=wrap.offsetHeight+(_Dr+6)*W/CODE_COLS;
-  const SC=Math.min(128/80, 2048/_h, 2048/W);
+  const SC=Math.min(128/80, 2044/_h, 2044/W);
   try{ shot=await html2canvas(wrap,{backgroundColor:"#1d1f2b",useCORS:true,scale:SC,windowWidth:W+80,width:W,ignoreElements:el=>el.classList&&(el.classList.contains("addrow")||el.classList.contains("pinbtn"))}); }
   finally{ wrap.remove(); }
   // 下に再現用コードを付ける
