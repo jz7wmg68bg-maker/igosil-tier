@@ -154,7 +154,11 @@
 .export .cards{gap:2px !important;padding:2px !important;min-height:84px !important}
 .export .row{border-bottom-width:1px !important;min-height:84px !important}
   .export .label .name{font-size:20px !important}
-  .export .card .cap{font-size:7.6px !important;white-space:nowrap !important;padding:1px 0 !important;letter-spacing:-.02em}
+  .export .card .cap{font-size:7.6px !important;white-space:nowrap !important;padding:1px 0 !important;letter-spacing:0 !important}
+  body.showname .card:not(.export .card){height:calc(var(--card) * 1.25);background-size:calc(var(--card) * 14.7692) auto !important;background-position:calc(var(--card) * var(--x1)) calc(var(--card) * (var(--y1) + .25)) !important}
+  body.showname .card .ov{top:0}
+  body.showname .card .cap{position:absolute !important;top:0;left:0;right:0;min-height:calc(var(--card) * .25);height:auto;bottom:auto;padding:1px 0;box-sizing:border-box;background:#fff;color:#111;font-size:calc(var(--card) * .095);line-height:1.1;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;letter-spacing:0}
+  body.showname .card .cap .dt{position:absolute;left:0;right:0;top:calc(var(--card) * 1.25);transform:translateY(-100%);background:rgba(0,0,0,.72);font-size:calc(var(--card) * .13)}
   .export .card{width:80px !important;height:80px !important;}
   .export .card{background-repeat:no-repeat !important}
   .export.nmtop .card{height:100px !important}
@@ -296,7 +300,7 @@ const BRK={"005":4,"007":3,"013":7,"014":4,"017":5,"019":6,"025a":10,"027":6,"02
 function capName(c){const k=BRK[c.id]; if(!k) return esc(c.name); return esc(c.name.slice(0,k).trimEnd())+"<br>"+esc(c.name.slice(k).trimStart());}
 function cardEl(c){
   const d=document.createElement("div"); d.className="card"; d.dataset.id=c.id; d.dataset.s=c.s; d.title=`${c.name}（${c.attr}・${c.tag}・${c.kind}）`;
-  d.style.backgroundPosition=`calc(var(--card) * ${-(c.s%SPRITE_COLS)}) calc(var(--card) * ${-Math.floor(c.s/SPRITE_COLS)})`;
+  { const col=c.s%SPRITE_COLS, row=Math.floor(c.s/SPRITE_COLS); d.style.backgroundPosition=`calc(var(--card) * ${-col}) calc(var(--card) * ${-row})`; d.style.setProperty("--x1",(-(col*128+12)/104).toFixed(4)); d.style.setProperty("--y1",(-(row*128+22)/104).toFixed(4)); }
   d.innerHTML=`<div class="ov"><div class="ovr"></div><div class="cap">${capName(c)}</div></div>`;
   return d;
 }
