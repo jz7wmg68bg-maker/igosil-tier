@@ -375,7 +375,7 @@ async function makePng(){
   const wrap=document.createElement("div"); wrap.className="export";
   wrap.style.cssText="position:absolute;left:-99999px;top:0;width:"+W+"px;background:#1d1f2b;padding:8px;color:#fff;--card:80px";
   const fl=filterLabel();
-  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カード総合Tier【${BOARD.name}】${fl?` (${esc(fl)})`:""}</div><div style="text-align:center;color:#ccc;margin:2px 0 6px;font-size:15px">${D.voters}人のTier表の平均（S＝5点〜E＝0点）</div>`;
+  wrap.innerHTML=`<div style="font-size:26px;font-weight:800;text-align:center">囲碁シル 定石カード総合Tier【${BOARD.name}】${fl?` (${esc(fl)})`:""}</div><div style="height:6px"></div>`;
   const clone=$("#board").cloneNode(true); clone.querySelectorAll(".card.dim").forEach(e=>e.remove()); wrap.appendChild(clone); document.body.appendChild(wrap);
   wrap.classList.add("nmtop");
   { const Z=80/104, NB=wrap.classList.contains("nmtop")?20:0; wrap.querySelectorAll(".card[data-s]").forEach(el=>{ const s=+el.dataset.s, col=s%SPRITE_COLS, row=Math.floor(s/SPRITE_COLS); el.style.backgroundSize=(1536*Z)+"px auto"; el.style.backgroundPosition=(-(col*128+12)*Z)+"px "+(-(row*128+22)*Z+NB)+"px"; }); }
