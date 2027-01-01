@@ -384,9 +384,10 @@ async function makePng(){
   ctx.fillStyle="#666"; ctx.font=`${Math.round(B*1.4)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillText("▼ このコードを「画像取込」で読み込むと、このTier表を編集できます", PW/2, shot.height+capH/2);
   drawCode(ctx, PW, cv.height-codeH, bytes);
-  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-  const name="igosil_sogo_"+BOARD.key+".png";
-  return {blob, file:new File([blob],name,{type:"image/png"}), name};
+  let blob=await new Promise(r=>cv.toBlob(r,"image/png")), ext="png", mt="image/png";
+  if(blob.size>4.5e6){ blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.95)); ext="jpg"; mt="image/jpeg"; }
+  const name="igosil_sogo_"+BOARD.key+"."+ext;
+  return {blob, file:new File([blob],name,{type:mt}), name};
 }
 $("#btnPng").onclick=async()=>{
   toast("画像を作っています…");
